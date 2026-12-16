@@ -85,10 +85,38 @@ class _SpendingTrendState extends State<SpendingTrend> {
         shape: StadiumBorder(),
       ),
       padding: EdgeInsets.symmetric(horizontal: context.eqW(4.0)),
-      child: Row(
+      child: Stack(
         children: [
-          for (final period in _Period.values)
-            Expanded(child: _buildPeriod(context, period)),
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: context.eqH(4.0)),
+              child: AnimatedAlign(
+                duration: context.motion(250),
+                curve: Curves.easeInOutCubic,
+                // From -1 for the first period to 1 for the last.
+                alignment: Alignment(
+                  2.0 * _selected.index / (_Period.values.length - 1) - 1.0,
+                  0.0,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1.0 / _Period.values.length,
+                  heightFactor: 1.0,
+                  child: const DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: AppColors.white,
+                      shape: StadiumBorder(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final period in _Period.values)
+                Expanded(child: _buildPeriod(context, period)),
+            ],
+          ),
         ],
       ),
     );
@@ -112,15 +140,12 @@ class _SpendingTrendState extends State<SpendingTrend> {
           child: Container(
             alignment: Alignment.center,
             padding: EdgeInsets.symmetric(vertical: context.eqH(8.0)),
-            decoration: ShapeDecoration(
-              color: isSelected ? AppColors.white : null,
-              shape: const StadiumBorder(),
-            ),
-            child: Text(
-              period.label,
-              style: isSelected
+            child: AnimatedDefaultTextStyle(
+              duration: context.motion(250),
+              style: (isSelected
                   ? style.w700.c(AppColors.primary)
-                  : style.w500.c(AppColors.textPlaceholder),
+                  : style.w500.c(AppColors.textPlaceholder))!,
+              child: Text(period.label),
             ),
           ),
         ),
@@ -179,15 +204,26 @@ class _SpendingTrendState extends State<SpendingTrend> {
             ],
           ),
           VerticalSpacing(context.eqH(16.0)),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              amount,
-              style: context.textTheme.titleMedium.w700
-                  .size(16.0)
-                  .ls(0.0)
-                  .lh(24.0 / 16.0)
-                  .c(AppColors.textPrimary),
+          AnimatedSwitcher(
+            duration: context.motion(250),
+            // One after the other, so that they don't show through each other.
+            switchInCurve: const Interval(0.5, 1.0),
+            switchOutCurve: const Interval(0.5, 1.0),
+            layoutBuilder: (current, previous) => Stack(
+              alignment: Alignment.centerLeft,
+              children: [...previous, ?current],
+            ),
+            child: FittedBox(
+              key: ValueKey(amount),
+              fit: BoxFit.scaleDown,
+              child: Text(
+                amount,
+                style: context.textTheme.titleMedium.w700
+                    .size(16.0)
+                    .ls(0.0)
+                    .lh(24.0 / 16.0)
+                    .c(AppColors.textPrimary),
+              ),
             ),
           ),
         ],

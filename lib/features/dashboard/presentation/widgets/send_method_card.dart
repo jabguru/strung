@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
+import 'package:strung/global/widgets/pressable.dart';
 import 'package:strung/global/widgets/space.dart';
 
 class SendMethodCard extends StatelessWidget {
@@ -33,8 +34,7 @@ class SendMethodCard extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: onTap != null,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: Pressable(
           onTap: onTap,
           child: Container(
             padding: EdgeInsets.symmetric(

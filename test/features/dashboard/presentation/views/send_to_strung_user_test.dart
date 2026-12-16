@@ -18,6 +18,8 @@ import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/theme/theme.dart';
 import 'package:strung/global/widgets/app_button.dart';
 
+import '../../../../haptics.dart';
+
 class MockDashboardRepository extends Mock implements DashboardRepository {}
 
 void main() {
@@ -226,6 +228,46 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('Done works before the success animation ends', (tester) async {
+    await openRecipients(tester);
+    await openPin(tester);
+    for (final digit in ['1', '2', '3', '4']) {
+      await tap(tester, digit);
+    }
+    final haptics = recordHaptics(tester);
+    await tester.tap(find.text('Confirm transfer'));
+    // Long enough to slide in, but not for the rest to have appeared.
+    await tester.pump();
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(haptics, ['HapticFeedbackType.successNotification']);
+    expect(tester.hasRunningAnimations, isTrue);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(haptics, hasLength(1));
+  });
+
+  testWidgets('works with reduced motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await openRecipients(tester);
+    await openPin(tester);
+    for (final digit in ['1', '2', '3', '4']) {
+      await tester.tap(find.text(digit));
+      await tester.pump();
+    }
+    // The last dot is there at once.
+    expect(find.text('•'), findsNWidgets(4));
+    await tap(tester, 'Confirm transfer');
+    expect(find.text('STR-8F42K9Q1'), findsOneWidget);
+    await tap(tester, 'Done');
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 

@@ -6,25 +6,35 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
+import 'package:strung/features/dashboard/presentation/widgets/amount_display.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_pill.dart';
 import 'package:strung/features/dashboard/presentation/widgets/number_keypad.dart';
-import 'package:strung/gen/fonts.gen.dart';
 import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
 import 'package:strung/global/widgets/app_back_button.dart';
 import 'package:strung/global/widgets/app_button.dart';
+import 'package:strung/global/widgets/shake.dart';
 import 'package:strung/global/widgets/space.dart';
 import 'package:strung/global/widgets/toast.dart';
 
 @RoutePage()
-class SendAmountScreen extends StatelessWidget {
+class SendAmountScreen extends StatefulWidget {
   const SendAmountScreen({super.key});
 
-  void _continue(BuildContext context) {
+  @override
+  State<SendAmountScreen> createState() => _SendAmountScreenState();
+}
+
+class _SendAmountScreenState extends State<SendAmountScreen> {
+  final _shakeKey = GlobalKey<ShakeState>();
+
+  void _continue() {
     final amount = context.read<SendAmountCubit>().state.amount;
     final balance = context.read<BalanceCubit>().state;
     if (balance is BalanceSuccess && amount > balance.balance) {
+      _shakeKey.currentState?.shake();
+      HapticFeedback.errorNotification();
       showAppToast(context, type: ToastType.error, title: 'Not enough balance');
       return;
     }
@@ -59,7 +69,10 @@ class SendAmountScreen extends StatelessWidget {
                         child: BlocBuilder<SendAmountCubit, SendAmountState>(
                           builder: (context, state) => Column(
                             children: [
-                              _buildAmount(context, state),
+                              Shake(
+                                key: _shakeKey,
+                                child: AmountDisplay(state: state),
+                              ),
                               VerticalSpacing(context.eqH(12.0)),
                               const BalancePill(),
                               VerticalSpacing(context.eqH(24.0)),
@@ -77,7 +90,7 @@ class SendAmountScreen extends StatelessWidget {
                                 backgroundColor: AppColors.white,
                                 foregroundColor: AppColors.textPrimary,
                                 isDisabled: state.amount == 0.0,
-                                onTap: () => _continue(context),
+                                onTap: _continue,
                               ),
                             ],
                           ),
@@ -115,70 +128,6 @@ class SendAmountScreen extends StatelessWidget {
           // As wide as the back button, to keep the title centered.
           HorizontalSpacing(context.eqR(40.0)),
         ],
-      ),
-    );
-  }
-
-  Widget _buildAmount(BuildContext context, SendAmountState state) {
-    const base = TextStyle(fontFamily: FontFamily.sora);
-    final decimalStyle = base.copyWith(
-      fontSize: 20.0,
-      fontWeight: FontWeight.w600,
-      height: 28.0 / 20.0,
-      letterSpacing: -0.2,
-      color: AppColors.primary200,
-    );
-
-    return Semantics(
-      label: state.formatted,
-      liveRegion: true,
-      excludeSemantics: true,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          spacing: context.eqW(4.0),
-          children: [
-            Text(
-              '₦',
-              style: base.copyWith(
-                fontSize: 36.0,
-                fontWeight: FontWeight.w700,
-                height: 44.0 / 36.0,
-                letterSpacing: -1.0,
-                color: AppColors.mint,
-              ),
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: context.eqW(4.0),
-              children: [
-                Text(
-                  state.whole,
-                  style: base.copyWith(
-                    fontSize: 40.0,
-                    fontWeight: FontWeight.w700,
-                    height: 48.0 / 40.0,
-                    letterSpacing: -1.2,
-                    color: AppColors.white,
-                  ),
-                ),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: state.typedDecimals,
-                        style: const TextStyle(color: AppColors.white),
-                      ),
-                      TextSpan(text: state.untypedDecimals),
-                    ],
-                  ),
-                  style: decimalStyle,
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

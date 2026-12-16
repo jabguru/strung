@@ -201,11 +201,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Week'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('₦120,000'), findsOneWidget);
 
     await tester.tap(find.text('Year'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('₦9,240,000'), findsOneWidget);
     expect(find.text('₦850,000'), findsNothing);
   });

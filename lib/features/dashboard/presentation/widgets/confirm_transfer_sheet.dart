@@ -11,6 +11,7 @@ import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
 import 'package:strung/global/widgets/app_button.dart';
 import 'package:strung/global/widgets/app_text_field.dart';
+import 'package:strung/global/widgets/eased_size.dart';
 import 'package:strung/global/widgets/space.dart';
 
 /// Asks whether [recipient] is the right person, then whether the transfer is
@@ -155,13 +156,9 @@ class _ConfirmTransferSheetState extends State<_ConfirmTransferSheet> {
   /// Fades one step out and the next in, while the sheet eases to its new
   /// height. The buttons are in the same place in both, so they stay put.
   Widget _buildSteps(BuildContext context) {
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 300);
+    final duration = context.motion(300);
 
-    return AnimatedSize(
-      duration: duration,
-      curve: Curves.easeInOutCubic,
+    return EasedSize(
       alignment: Alignment.topCenter,
       child: AnimatedSwitcher(
         duration: duration,

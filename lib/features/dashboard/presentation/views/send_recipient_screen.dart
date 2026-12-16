@@ -81,9 +81,15 @@ class _SendRecipientScreenState extends State<SendRecipientScreen> {
                         _buildSearch(context),
                         VerticalSpacing(context.eqH(40.0)),
                         BlocBuilder<RecipientSearchCubit, RecipientSearchState>(
-                          builder: (context, state) => state.isSearching
-                              ? _buildResults(context, state.results)
-                              : _buildSuggestions(context),
+                          builder: (context, state) => _buildFading(
+                            context,
+                            // Keyed on this alone, so that the results don't
+                            // fade again with every letter.
+                            key: ValueKey(state.isSearching),
+                            child: state.isSearching
+                                ? _buildResults(context, state.results)
+                                : _buildSuggestions(context),
+                          ),
                         ),
                       ],
                     ),
@@ -94,6 +100,34 @@ class _SendRecipientScreenState extends State<SendRecipientScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Fades one list out and then the other in.
+  Widget _buildFading(
+    BuildContext context, {
+    required Key key,
+    required Widget child,
+  }) {
+    return AnimatedSwitcher(
+      duration: context.motion(200),
+      switchInCurve: const Interval(0.5, 1.0),
+      switchOutCurve: const Interval(0.5, 1.0),
+      layoutBuilder: (current, previous) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final child in previous)
+            Positioned(
+              key: child.key,
+              top: 0.0,
+              left: 0.0,
+              right: 0.0,
+              child: IgnorePointer(child: ExcludeSemantics(child: child)),
+            ),
+          ?current,
+        ],
+      ),
+      child: KeyedSubtree(key: key, child: child),
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:strung/features/dashboard/presentation/widgets/balance_dots.dart
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
+import 'package:strung/global/widgets/eased_size.dart';
 import 'package:strung/global/widgets/space.dart';
 
 /// The balance on a colored background. Tapping it shows or hides the amount.
@@ -90,14 +91,10 @@ class BalancePill extends StatelessWidget {
   /// Fades between the balance and the dots while the pill eases to its new
   /// width. The fade needs a key on each child to tell them apart.
   Widget _buildResizing(BuildContext context, {required Widget child}) {
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 300);
+    final duration = context.motion(300);
 
     return ClipRect(
-      child: AnimatedSize(
-        duration: duration,
-        curve: Curves.easeInOutCubic,
+      child: EasedSize(
         child: SizedBox(
           // One line of text, so that the dots don't change the height.
           height: MediaQuery.textScalerOf(context).scale(16.0) * 1.5,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
+import 'package:strung/global/widgets/pressable.dart';
 import 'package:strung/global/widgets/space.dart';
 
 /// Someone's picture, name and username or account.
@@ -25,8 +26,7 @@ class PersonTile extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: onTap != null,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: Pressable(
           onTap: onTap,
           child: Row(
             children: [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
+import 'package:strung/global/widgets/pressable.dart';
 import 'package:strung/global/widgets/space.dart';
 
 /// A 60px picture with a name under it, for rows that scroll sideways.
@@ -21,8 +22,7 @@ class ContactItem extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: onTap != null,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: Pressable(
           onTap: onTap,
           child: SizedBox(
             width: context.eqR(60.0),

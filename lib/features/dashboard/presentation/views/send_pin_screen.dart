@@ -172,37 +172,60 @@ class SendPinScreen extends StatelessWidget {
     required bool isFilled,
     required bool isNext,
   }) {
-    return Container(
+    final duration = context.motion(200);
+
+    return AnimatedContainer(
+      duration: duration,
       width: context.eqW(53.0),
       height: context.eqH(50.0),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: isNext ? AppColors.white : AppColors.surfaceMuted,
-        border: isNext ? Border.all(color: AppColors.primary) : null,
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: isNext ? 1.0 : 0.0),
+        ),
         borderRadius: BorderRadius.circular(context.eqR(16.0)),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(
-          isFilled ? '•' : '_',
-          style: isFilled
-              ? const TextStyle(
-                  fontFamily: FontFamily.sora,
-                  fontSize: 20.0,
-                  fontWeight: FontWeight.w600,
-                  height: 28.0 / 20.0,
-                  letterSpacing: -0.2,
-                  color: AppColors.textPrimary,
-                )
-              : const TextStyle(
-                  fontFamily: FontFamily.figtree,
-                  fontSize: 20.0,
-                  fontWeight: FontWeight.w700,
-                  height: 26.0 / 20.0,
-                  letterSpacing: -0.2,
-                  color: AppColors.strokeStrong,
-                ),
+        child: AnimatedSwitcher(
+          duration: duration,
+          transitionBuilder: _buildPop,
+          child: Text(
+            isFilled ? '•' : '_',
+            key: ValueKey(isFilled),
+            style: isFilled
+                ? const TextStyle(
+                    fontFamily: FontFamily.sora,
+                    fontSize: 20.0,
+                    fontWeight: FontWeight.w600,
+                    height: 28.0 / 20.0,
+                    letterSpacing: -0.2,
+                    color: AppColors.textPrimary,
+                  )
+                : const TextStyle(
+                    fontFamily: FontFamily.figtree,
+                    fontSize: 20.0,
+                    fontWeight: FontWeight.w700,
+                    height: 26.0 / 20.0,
+                    letterSpacing: -0.2,
+                    color: AppColors.strokeStrong,
+                  ),
+          ),
         ),
+      ),
+    );
+  }
+
+  /// Grows slightly too big, then settles.
+  Widget _buildPop(Widget child, Animation<double> animation) {
+    return FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: animation
+            .drive(CurveTween(curve: Curves.easeOutBack))
+            .drive(Tween(begin: 0.3, end: 1.0)),
+        child: child,
       ),
     );
   }

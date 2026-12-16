@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/gen/fonts.gen.dart';
 import 'package:strung/global/theme/colors.dart';
@@ -125,7 +126,10 @@ class NumberKeypad extends StatelessWidget {
         color: keyColor,
         shape: const CircleBorder(),
         child: InkWell(
-          onTap: onTap,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap();
+          },
           customBorder: const CircleBorder(),
           splashColor: color.withValues(alpha: 0.2),
           highlightColor: color.withValues(alpha: 0.1),

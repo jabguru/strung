@@ -62,9 +62,7 @@ class BalanceCard extends StatelessWidget {
               heightFactor: 1.0,
               child: BlocBuilder<BalanceCubit, BalanceState>(
                 builder: (context, state) => AnimatedSwitcher(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 300),
+                  duration: context.motion(300),
                   // The fade needs a key on each child to tell them apart.
                   child: switch (state) {
                     BalanceInitial() || BalanceLoading() => const BalanceDots(

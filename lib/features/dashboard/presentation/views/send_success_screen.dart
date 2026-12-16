@@ -16,13 +16,55 @@ import 'package:strung/global/widgets/app_button.dart';
 import 'package:strung/global/widgets/space.dart';
 
 @RoutePage()
-class SendSuccessScreen extends StatelessWidget {
+class SendSuccessScreen extends StatefulWidget {
   const SendSuccessScreen({required this.recipient, super.key});
 
   final Recipient recipient;
 
+  @override
+  State<SendSuccessScreen> createState() => _SendSuccessScreenState();
+}
+
+class _SendSuccessScreenState extends State<SendSuccessScreen>
+    with SingleTickerProviderStateMixin {
   /// The transfer endpoint will return the real one.
   static const _sampleReference = 'STR-8F42K9Q1';
+
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
+  Animation<double>? _routeAnimation;
+  var _hasStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_hasStarted || _routeAnimation != null) return;
+    _routeAnimation = ModalRoute.of(context)?.animation
+      ?..addListener(_startOnceVisible);
+    _startOnceVisible();
+  }
+
+  /// Waits for the screen to have mostly slid in, or the badge would spring in
+  /// before it can be seen.
+  void _startOnceVisible() {
+    if (_hasStarted || (_routeAnimation?.value ?? 1.0) < 0.5) return;
+    _hasStarted = true;
+    HapticFeedback.successNotification();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1.0;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _routeAnimation?.removeListener(_startOnceVisible);
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,16 +89,19 @@ class SendSuccessScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Assets.images.transferSuccess.image(
-                        width: context.eqR(150.0),
-                        height: context.eqR(150.0),
-                        filterQuality: FilterQuality.medium,
-                        excludeFromSemantics: true,
-                      ),
+                      _buildBadge(context),
                       VerticalSpacing(context.eqH(12.0)),
-                      _buildHeading(context, amount),
+                      _buildRising(
+                        from: 0.3,
+                        to: 0.75,
+                        child: _buildHeading(context, amount),
+                      ),
                       VerticalSpacing(context.eqH(24.0)),
-                      _buildSummary(context, amount),
+                      _buildRising(
+                        from: 0.5,
+                        to: 1.0,
+                        child: _buildSummary(context, amount),
+                      ),
                       VerticalSpacing(context.eqH(24.0)),
                       const Spacer(),
                       AppButton.primary(
@@ -79,6 +124,48 @@ class SendSuccessScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Grows slightly too big, then settles.
+  Widget _buildBadge(BuildContext context) {
+    return FadeTransition(
+      opacity: _controller.drive(CurveTween(curve: const Interval(0.0, 0.2))),
+      child: ScaleTransition(
+        scale: _controller
+            .drive(
+              CurveTween(
+                curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack),
+              ),
+            )
+            .drive(Tween(begin: 0.4, end: 1.0)),
+        child: Assets.images.transferSuccess.image(
+          width: context.eqR(150.0),
+          height: context.eqR(150.0),
+          filterQuality: FilterQuality.medium,
+          excludeFromSemantics: true,
+        ),
+      ),
+    );
+  }
+
+  /// Fades [child] in while it rises, during one part of the animation.
+  Widget _buildRising({
+    required double from,
+    required double to,
+    required Widget child,
+  }) {
+    final animation = _controller.drive(
+      CurveTween(curve: Interval(from, to, curve: Curves.easeOutCubic)),
+    );
+
+    return AnimatedBuilder(
+      animation: animation,
+      child: FadeTransition(opacity: animation, child: child),
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0.0, context.eqH(16.0) * (1.0 - animation.value)),
+        child: child,
       ),
     );
   }
@@ -110,12 +197,15 @@ class SendSuccessScreen extends StatelessWidget {
                 Text('Transfer to', style: style.c(AppColors.textTertiary)),
                 HorizontalSpacing(context.eqW(8.0)),
                 DashboardAvatar(
-                  image: recipient.image,
+                  image: widget.recipient.image,
                   size: context.eqR(20.0),
                   showBadge: false,
                 ),
                 HorizontalSpacing(context.eqW(4.0)),
-                Text(recipient.name, style: style.c(AppColors.textTertiary)),
+                Text(
+                  widget.recipient.name,
+                  style: style.c(AppColors.textTertiary),
+                ),
               ],
             ),
           ),
