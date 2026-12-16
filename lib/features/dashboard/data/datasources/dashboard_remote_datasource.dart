@@ -1,10 +1,10 @@
 import 'package:strung/core/network/endpoints.dart';
 import 'package:strung/core/network/error/api_error.dart';
 import 'package:strung/core/network/network_provider.dart';
-import 'package:strung/features/dashboard/data/models/balance_response.dart';
+import 'package:strung/features/authentication/data/models/user.dart';
 
 abstract class DashboardRemoteDataSource {
-  Future<BalanceResponseModel> getBalance();
+  Future<UserModel> getUser();
 }
 
 class DashboardRemoteDataSourceImpl implements DashboardRemoteDataSource {
@@ -12,15 +12,14 @@ class DashboardRemoteDataSourceImpl implements DashboardRemoteDataSource {
   DashboardRemoteDataSourceImpl(this._networkProvider);
 
   @override
-  Future<BalanceResponseModel> getBalance() async {
+  Future<UserModel> getUser() async {
     final response = await _networkProvider.call(
-      path: Endpoints.getBalance,
+      path: Endpoints.getUser,
       method: RequestMethod.get,
     );
-    if ((response?.data as Map<String, dynamic>)['success'] as bool == true) {
-      return BalanceResponseModel.fromMap(
-        response?.data['data'] as Map<String, dynamic>,
-      );
+    final data = response?.data;
+    if (data is Map<String, dynamic> && data['status'] == 'success') {
+      return UserModel.fromMap(data['user'] as Map<String, dynamic>);
     }
     throw ApiError(
       errorMessage: 'Could not load your balance. Please try again.',

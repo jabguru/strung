@@ -12,12 +12,11 @@ import 'package:strung/features/authentication/data/repositories/authentication_
 import 'package:strung/features/authentication/domain/repositories/authentication_repository.dart';
 import 'package:strung/features/authentication/presentation/cubit/login_cubit.dart';
 import 'package:strung/features/dashboard/data/datasources/dashboard_remote_datasource.dart';
-import 'package:strung/features/dashboard/data/datasources/sample_dashboard_datasource.dart';
 import 'package:strung/features/dashboard/data/repositories/dashboard_repository.dart';
 import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/global/widgets/loading/loading_overlay_provider.dart';
 
 /// DI root. Storage/network first, then per-feature datasource -> repository
@@ -60,9 +59,8 @@ class AppProviders extends StatelessWidget {
 
         // ! DASHBOARD
         RepositoryProvider<DashboardRemoteDataSource>(
-          // Once the balance endpoint is ready, use
-          // DashboardRemoteDataSourceImpl(ctx.read<NetworkProvider>()).
-          create: (_) => const SampleDashboardDataSource(),
+          create: (ctx) =>
+              DashboardRemoteDataSourceImpl(ctx.read<NetworkProvider>()),
         ),
         RepositoryProvider<DashboardRepository>(
           create: (ctx) => DashboardRepositoryImpl(
@@ -78,7 +76,7 @@ class AppProviders extends StatelessWidget {
           ),
           BlocProvider(
             create: (ctx) =>
-                BalanceCubit(repository: ctx.read<DashboardRepository>()),
+                UserCubit(repository: ctx.read<DashboardRepository>()),
           ),
           BlocProvider(create: (_) => BalanceVisibilityCubit()),
           BlocProvider(create: (_) => SendAmountCubit()),

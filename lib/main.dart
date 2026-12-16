@@ -6,7 +6,7 @@ import 'package:strung/core/network/endpoints.dart';
 void main() async {
   await AppManager.initialize();
 
-  Endpoints.baseUrl = 'https://api.example.com';
+  Endpoints.baseUrl = 'https://strung-demo.vercel.app';
 
   runApp(const MyApp());
 }

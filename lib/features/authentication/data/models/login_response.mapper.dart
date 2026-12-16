@@ -15,6 +15,7 @@ class LoginResponseModelMapper extends ClassMapperBase<LoginResponseModel> {
   static LoginResponseModelMapper ensureInitialized() {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = LoginResponseModelMapper._());
+      UserModelMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -27,12 +28,31 @@ class LoginResponseModelMapper extends ClassMapperBase<LoginResponseModel> {
     'token',
     _$token,
   );
+  static UserModel _$user(LoginResponseModel v) => v.user;
+  static const Field<LoginResponseModel, UserModel> _f$user = Field(
+    'user',
+    _$user,
+  );
+  static String? _$refreshToken(LoginResponseModel v) => v.refreshToken;
+  static const Field<LoginResponseModel, String> _f$refreshToken = Field(
+    'refreshToken',
+    _$refreshToken,
+    opt: true,
+  );
 
   @override
-  final MappableFields<LoginResponseModel> fields = const {#token: _f$token};
+  final MappableFields<LoginResponseModel> fields = const {
+    #token: _f$token,
+    #user: _f$user,
+    #refreshToken: _f$refreshToken,
+  };
 
   static LoginResponseModel _instantiate(DecodingData data) {
-    return LoginResponseModel(token: data.dec(_f$token));
+    return LoginResponseModel(
+      token: data.dec(_f$token),
+      user: data.dec(_f$user),
+      refreshToken: data.dec(_f$refreshToken),
+    );
   }
 
   @override
@@ -106,7 +126,8 @@ abstract class LoginResponseModelCopyWith<
   $Out
 >
     implements ClassCopyWith<$R, $In, $Out> {
-  $R call({String? token});
+  UserModelCopyWith<$R, UserModel, UserModel> get user;
+  $R call({String? token, UserModel? user, String? refreshToken});
   LoginResponseModelCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
   );
@@ -121,11 +142,23 @@ class _LoginResponseModelCopyWithImpl<$R, $Out>
   late final ClassMapperBase<LoginResponseModel> $mapper =
       LoginResponseModelMapper.ensureInitialized();
   @override
-  $R call({String? token}) =>
-      $apply(FieldCopyWithData({if (token != null) #token: token}));
+  UserModelCopyWith<$R, UserModel, UserModel> get user =>
+      $value.user.copyWith.$chain((v) => call(user: v));
   @override
-  LoginResponseModel $make(CopyWithData data) =>
-      LoginResponseModel(token: data.get(#token, or: $value.token));
+  $R call({String? token, UserModel? user, Object? refreshToken = $none}) =>
+      $apply(
+        FieldCopyWithData({
+          if (token != null) #token: token,
+          if (user != null) #user: user,
+          if (refreshToken != $none) #refreshToken: refreshToken,
+        }),
+      );
+  @override
+  LoginResponseModel $make(CopyWithData data) => LoginResponseModel(
+    token: data.get(#token, or: $value.token),
+    user: data.get(#user, or: $value.user),
+    refreshToken: data.get(#refreshToken, or: $value.refreshToken),
+  );
 
   @override
   LoginResponseModelCopyWith<$R2, LoginResponseModel, $Out2> $chain<$R2, $Out2>(

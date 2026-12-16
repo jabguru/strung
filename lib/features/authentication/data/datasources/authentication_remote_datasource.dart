@@ -25,10 +25,9 @@ class AuthenticationRemoteDataSourceImpl
       method: RequestMethod.post,
       body: {'email': email, 'password': password},
     );
-    if ((response?.data as Map<String, dynamic>)['success'] as bool == true) {
-      final login = LoginResponseModel.fromMap(
-        response?.data['data'] as Map<String, dynamic>,
-      );
+    final data = response?.data;
+    if (data is Map<String, dynamic> && data['status'] == 'success') {
+      final login = LoginResponseModel.fromMap(data);
       // Held in memory only, and sent with every request from here on.
       _networkProvider.updateToken(login.token);
       return login;

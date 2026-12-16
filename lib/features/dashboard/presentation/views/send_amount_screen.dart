@@ -4,7 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/features/dashboard/presentation/widgets/amount_display.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_pill.dart';
@@ -31,8 +31,8 @@ class _SendAmountScreenState extends State<SendAmountScreen> {
 
   void _continue() {
     final amount = context.read<SendAmountCubit>().state.amount;
-    final balance = context.read<BalanceCubit>().state;
-    if (balance is BalanceSuccess && amount > balance.balance) {
+    final user = context.read<UserCubit>().state;
+    if (user is UserSuccess && amount > user.balance) {
       _shakeKey.currentState?.shake();
       HapticFeedback.errorNotification();
       showAppToast(context, type: ToastType.error, title: 'Not enough balance');

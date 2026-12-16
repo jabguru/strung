@@ -37,7 +37,10 @@ void showAppToast(
       ToastType.info => ToastificationType.info,
       ToastType.warning => ToastificationType.warning,
     },
-    style: ToastificationStyle.simple,
+    // The simple style leaves the description out.
+    style: description == null
+        ? ToastificationStyle.simple
+        : ToastificationStyle.flat,
     autoCloseDuration: const Duration(seconds: 4),
     alignment: Alignment.topCenter,
     icon: Icon(_iconFor(type), color: _colorFor(type)),

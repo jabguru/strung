@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:strung/app/app_providers.dart';
+import 'package:strung/app/session_handler.dart';
 import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/theme.dart';
 import 'package:strung/global/widgets/loading/loading_overlay.dart';
@@ -23,12 +24,15 @@ class _MyAppState extends State<MyApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           routerConfig: _appRouter.config(),
-          builder: (context, child) => LoadingOverlay(
-            // Tapping any empty space closes the keyboard, on every screen.
-            child: GestureDetector(
-              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-              excludeFromSemantics: true,
-              child: child,
+          builder: (context, child) => SessionHandler(
+            router: _appRouter,
+            child: LoadingOverlay(
+              // Tapping any empty space closes the keyboard, on every screen.
+              child: GestureDetector(
+                onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                excludeFromSemantics: true,
+                child: child,
+              ),
             ),
           ),
         ),

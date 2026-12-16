@@ -3,7 +3,8 @@ import 'package:dio/dio.dart';
 class SessionTimeoutInterceptor extends InterceptorsWrapper {
   SessionTimeoutInterceptor({required this.onSessionTimeout});
 
-  final void Function() onSessionTimeout;
+  /// Given the request that was turned down.
+  final void Function(RequestOptions request) onSessionTimeout;
 
   @override
   Future<dynamic> onError(
@@ -11,7 +12,7 @@ class SessionTimeoutInterceptor extends InterceptorsWrapper {
     ErrorInterceptorHandler handler,
   ) async {
     if (err.response?.statusCode == 401) {
-      onSessionTimeout();
+      onSessionTimeout(err.requestOptions);
     }
     return super.onError(err, handler);
   }

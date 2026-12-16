@@ -10,11 +10,10 @@ import 'package:strung/features/authentication/data/models/login_response.dart';
 import 'package:strung/features/authentication/domain/repositories/authentication_repository.dart';
 import 'package:strung/features/authentication/presentation/cubit/login_cubit.dart';
 import 'package:strung/features/authentication/presentation/views/login_screen.dart';
-import 'package:strung/features/dashboard/data/datasources/sample_dashboard_datasource.dart';
-import 'package:strung/features/dashboard/data/repositories/dashboard_repository.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
 import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/theme.dart';
@@ -23,14 +22,22 @@ import 'package:strung/global/widgets/loading/loading_overlay.dart';
 import 'package:strung/global/widgets/loading/loading_overlay_provider.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../../../sample_user.dart';
+
 class MockAuthenticationRepository extends Mock
     implements AuthenticationRepository {}
 
+class MockDashboardRepository extends Mock implements DashboardRepository {}
+
 void main() {
   late MockAuthenticationRepository repository;
+  late MockDashboardRepository dashboardRepository;
 
   setUp(() {
     repository = MockAuthenticationRepository();
+    dashboardRepository = MockDashboardRepository();
+    when(dashboardRepository.getUser)
+        .thenAnswer((_) async => const Left(Failure(message: 'boom')));
   });
 
   Future<Either<Failure, LoginResponseModel>> anyLogin() => repository.login(
@@ -55,13 +62,9 @@ void main() {
           BlocProvider(create: (_) => LoginCubit(repository: repository)),
           BlocProvider(create: (_) => BalanceVisibilityCubit()),
           BlocProvider(create: (_) => SendAmountCubit()),
-          // Logging in opens Home, which loads the balance.
+          // Logging in opens Home, which refreshes the user.
           BlocProvider(
-            create: (_) => BalanceCubit(
-              repository: DashboardRepositoryImpl(
-                remoteDataSource: const SampleDashboardDataSource(),
-              ),
-            ),
+            create: (_) => UserCubit(repository: dashboardRepository),
           ),
         ],
         child: ToastificationWrapper(
@@ -105,7 +108,8 @@ void main() {
     when(anyLogin).thenAnswer(
       (_) => Future.delayed(
         const Duration(seconds: 1),
-        () => const Right(LoginResponseModel(token: 'test-token')),
+        () =>
+            Right(LoginResponseModel(token: 'test-token', user: sampleUser())),
       ),
     );
     await pumpScreen(tester);
@@ -121,6 +125,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LoadingIndicator), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
+    // From the login response, as refreshing failed.
+    expect(find.text('Hi, Jason'), findsOneWidget);
+    expect(find.text('.50'), findsOneWidget);
     expect(find.byType(LoginScreen), findsNothing);
     expect(tester.element(find.byType(HomeScreen)).router.canPop(), isFalse);
     verify(() => repository.login(email: 'ada@example.com', password: 'secret'))

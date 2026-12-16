@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_dots.dart';
@@ -19,10 +19,11 @@ import 'package:strung/global/widgets/toast.dart';
 class BalanceCard extends StatelessWidget {
   const BalanceCard({super.key});
 
-  static const _accountNumber = '1234567890';
-
-  Future<void> _copyAccountNumber(BuildContext context) async {
-    await Clipboard.setData(const ClipboardData(text: _accountNumber));
+  Future<void> _copyAccountNumber(
+    BuildContext context,
+    String accountNumber,
+  ) async {
+    await Clipboard.setData(ClipboardData(text: accountNumber));
     if (!context.mounted) return;
     showAppToast(
       context,
@@ -60,25 +61,25 @@ class BalanceCard extends StatelessWidget {
             constraints: BoxConstraints(minHeight: context.eqH(46.0)),
             child: Center(
               heightFactor: 1.0,
-              child: BlocBuilder<BalanceCubit, BalanceState>(
+              child: BlocBuilder<UserCubit, UserState>(
                 builder: (context, state) => AnimatedSwitcher(
                   duration: context.motion(300),
                   // The fade needs a key on each child to tell them apart.
                   child: switch (state) {
-                    BalanceInitial() || BalanceLoading() => const BalanceDots(
+                    UserInitial() || UserLoading() => const BalanceDots(
                       key: ValueKey('dots'),
                       isLoading: true,
                     ),
-                    BalanceError() => TextButton(
+                    UserError() => TextButton(
                       key: const ValueKey('error'),
                       onPressed: () =>
-                          context.read<BalanceCubit>().getBalance(),
+                          context.read<UserCubit>().getUser(),
                       child: const Text("Couldn't load balance. Try again"),
                     ),
-                    BalanceSuccess() when !isVisible => const BalanceDots(
+                    UserSuccess() when !isVisible => const BalanceDots(
                       key: ValueKey('dots'),
                     ),
-                    BalanceSuccess(:final balance) => _buildBalance(
+                    UserSuccess(:final balance) => _buildBalance(
                       context,
                       balance,
                     ),
@@ -198,13 +199,18 @@ class BalanceCard extends StatelessWidget {
 
   Widget _buildAccountNumber(BuildContext context) {
     final style = _labelStyle(context);
+    final accountNumber = context.select(
+      (UserCubit cubit) => cubit.state.user?.accountNumber,
+    );
 
     return MergeSemantics(
       child: Semantics(
         button: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => _copyAccountNumber(context),
+          onTap: accountNumber == null
+              ? null
+              : () => _copyAccountNumber(context, accountNumber),
           child: Padding(
             padding: EdgeInsets.only(
               top: context.eqH(14.0),
@@ -229,7 +235,7 @@ class BalanceCard extends StatelessWidget {
                     ),
                     HorizontalSpacing(context.eqW(4.0)),
                     Text(
-                      _accountNumber,
+                      accountNumber ?? '••••••••••',
                       style: style.w500.c(AppColors.textSecondary),
                     ),
                     HorizontalSpacing(context.eqW(8.0)),

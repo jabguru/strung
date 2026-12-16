@@ -4,9 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:strung/features/dashboard/data/models/balance_response.dart';
 import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
@@ -19,6 +18,7 @@ import 'package:strung/global/theme/theme.dart';
 import 'package:strung/global/widgets/app_button.dart';
 
 import '../../../../haptics.dart';
+import '../../../../sample_user.dart';
 
 class MockDashboardRepository extends Mock implements DashboardRepository {}
 
@@ -33,9 +33,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final repository = MockDashboardRepository();
-    when(repository.getBalance).thenAnswer(
-      (_) async => const Right(BalanceResponseModel(balance: 5000.50)),
-    );
+    when(repository.getUser)
+        .thenAnswer((_) async => Right(sampleUser(balance: 5000.50)));
     final amount = SendAmountCubit();
     [1, 5, 0, 0].forEach(amount.addDigit);
     amount
@@ -44,7 +43,7 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => BalanceCubit(repository: repository)),
+          BlocProvider(create: (_) => UserCubit(repository: repository)),
           BlocProvider(create: (_) => BalanceVisibilityCubit()),
           BlocProvider(create: (_) => amount),
         ],

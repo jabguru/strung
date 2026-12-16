@@ -23,9 +23,21 @@ class DioLogger extends Interceptor {
   final bool error;
   final void Function(Object object) logPrint;
 
-  /// Keeps passwords out of the console.
-  dynamic _redact(dynamic data) => data is Map && data.containsKey('password')
-      ? {...data, 'password': '***'}
+  static const _secrets = {
+    'password',
+    'token',
+    'refreshtoken',
+    'authorization',
+  };
+
+  /// Keeps passwords and tokens out of the console.
+  dynamic _redact(dynamic data) => data is Map
+      ? {
+          for (final MapEntry(:key, :value) in data.entries)
+            key: _secrets.contains('$key'.toLowerCase())
+                ? '***'
+                : _redact(value),
+        }
       : data;
 
   String _prettyJson(dynamic data) {
@@ -43,7 +55,7 @@ class DioLogger extends Interceptor {
       logPrint('┌─ Request ── ${options.method} ${options.uri}');
     }
     if (requestHeader) {
-      logPrint('├─ Headers: ${options.headers}');
+      logPrint('├─ Headers: ${_redact(options.headers)}');
     }
     if (requestBody && options.data != null) {
       logPrint('├─ Body: ${_prettyJson(_redact(options.data))}');
@@ -62,7 +74,7 @@ class DioLogger extends Interceptor {
       logPrint('├─ Headers: ${response.headers}');
     }
     if (responseBody) {
-      logPrint('├─ Body: ${_prettyJson(response.data)}');
+      logPrint('├─ Body: ${_prettyJson(_redact(response.data))}');
     }
     logPrint('└──────────────────────────────');
     handler.next(response);

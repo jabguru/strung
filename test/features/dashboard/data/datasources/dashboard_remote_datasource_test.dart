@@ -22,7 +22,7 @@ void main() {
   void stubResponse(Map<String, dynamic> data) {
     when(
       () => networkProvider.call(
-        path: Endpoints.getBalance,
+        path: Endpoints.getUser,
         method: RequestMethod.get,
       ),
     ).thenAnswer(
@@ -30,27 +30,17 @@ void main() {
     );
   }
 
-  test('returns the balance', () async {
-    stubResponse({
-      'success': true,
-      'data': FixtureHelper.loadJsonMap('balance_response'),
-    });
+  test('returns the user', () async {
+    stubResponse(FixtureHelper.loadJsonMap('user_response'));
 
-    expect((await dataSource.getBalance()).balance, 2000000.50);
+    final user = await dataSource.getUser();
+    expect(user.username, 'customer1');
+    expect(user.balance, 100000.0);
   });
 
-  test('accepts a whole number', () async {
-    stubResponse({
-      'success': true,
-      'data': {'balance': 500},
-    });
+  test('throws when it was not a success', () async {
+    stubResponse({'status': 'error'});
 
-    expect((await dataSource.getBalance()).balance, 500.0);
-  });
-
-  test('throws when success is false', () async {
-    stubResponse({'success': false});
-
-    await expectLater(dataSource.getBalance(), throwsA(isA<ApiError>()));
+    await expectLater(dataSource.getUser(), throwsA(isA<ApiError>()));
   });
 }

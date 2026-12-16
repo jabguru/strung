@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_avatar.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_section_title.dart';
 import 'package:strung/gen/assets.gen.dart';
@@ -12,6 +14,7 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = context.eqR(40.0);
+    final user = context.select((UserCubit cubit) => cubit.state.user);
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -26,9 +29,11 @@ class DashboardHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const DashboardSectionTitle('Hi, Jason'),
+                DashboardSectionTitle(user == null ? 'Hi' : 'Hi, ${user.firstName}'),
                 Text(
-                  '@bigshark001',
+                  user == null ? '' : '@${user.username}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: context.textTheme.bodyMedium.w500
                       .size(13.0)
                       .lh(18.0 / 13.0)

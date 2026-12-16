@@ -1,0 +1,20 @@
+{
+  "status": "success",
+  "user": {
+    "id": "7705cf73-6b5a-4a0e-be22-c3b0b2a01bdd",
+    "createdAt": "2026-12-16T10:07:27.059Z",
+    "updatedAt": "2026-12-16T10:07:27.059Z",
+    "firstName": "Cara",
+    "lastName": "Customer",
+    "username": "customer1",
+    "email": "customer1@example.com",
+    "phoneNumber": null,
+    "countryCode": null,
+    "photo": null,
+    "isActive": true,
+    "accountNumber": "2811107942",
+    "verificationLevel": 1,
+    "balance": 100000,
+    "type": "customer"
+  }
+}

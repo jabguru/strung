@@ -69,11 +69,22 @@ final class NetworkProviderImpl implements NetworkProvider {
 
     if (_onSessionTimeout != null) {
       dio.interceptors.add(
-        SessionTimeoutInterceptor(onSessionTimeout: _onSessionTimeout!),
+        SessionTimeoutInterceptor(onSessionTimeout: _endSession),
       );
     }
 
     return dio;
+  }
+
+  /// Ends the session once, however many requests are turned down. Leaves out
+  /// those sent without a token, like logging in, or with an older one.
+  void _endSession(RequestOptions request) {
+    final token = _token;
+    if (token == null) return;
+    if (request.headers['Authorization'] != 'Bearer $token') return;
+
+    clearToken();
+    _onSessionTimeout?.call();
   }
 
   @override

@@ -33,7 +33,7 @@ void main() {
       return LoginCubit(repository: repository);
     },
     act: (cubit) => cubit.login(email: 'ada@example.com', password: 'secret'),
-    expect: () => [LoginLoading(), LoginSuccess()],
+    expect: () => [LoginLoading(), LoginSuccess(user: response.user)],
     verify: (_) => verify(request).called(1),
   );
 

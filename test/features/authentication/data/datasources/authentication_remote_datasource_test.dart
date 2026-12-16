@@ -32,10 +32,7 @@ void main() {
   }
 
   test('posts the credentials and keeps the token', () async {
-    stubResponse({
-      'success': true,
-      'data': FixtureHelper.loadJsonMap('login_response'),
-    });
+    stubResponse(FixtureHelper.loadJsonMap('login_response'));
 
     final result = await dataSource.login(
       email: 'ada@example.com',
@@ -43,11 +40,13 @@ void main() {
     );
 
     expect(result.token, 'test-token');
+    expect(result.refreshToken, 'test-refresh-token');
+    expect(result.user.balance, 100000.0);
     verify(() => networkProvider.updateToken('test-token')).called(1);
   });
 
-  test('throws and keeps no token when success is false', () async {
-    stubResponse({'success': false});
+  test('throws and keeps no token when it was not a success', () async {
+    stubResponse({'status': 'error'});
 
     await expectLater(
       dataSource.login(email: 'ada@example.com', password: 'secret'),

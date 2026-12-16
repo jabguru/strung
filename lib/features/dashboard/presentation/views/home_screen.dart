@@ -3,7 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_card.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_header.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_nav_bar.dart';
@@ -31,7 +31,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<BalanceCubit>().getBalance();
+    // Logging in already brought the balance; this only makes sure of it.
+    context.read<UserCubit>().refreshQuietly();
   }
 
   @override
@@ -60,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       slivers: [
                         CupertinoSliverRefreshControl(
                           refreshTriggerPullDistance: _refreshPullDistance,
-                          onRefresh: context.read<BalanceCubit>().getBalance,
+                          onRefresh: context.read<UserCubit>().getUser,
                         ),
                         SliverToBoxAdapter(
                           child: Column(

@@ -5,9 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:strung/core/network/error/failures.dart';
-import 'package:strung/features/dashboard/data/models/balance_response.dart';
 import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
@@ -21,6 +20,7 @@ import 'package:strung/global/theme/theme.dart';
 import 'package:toastification/toastification.dart';
 
 import '../../../../haptics.dart';
+import '../../../../sample_user.dart';
 
 class MockDashboardRepository extends Mock implements DashboardRepository {}
 
@@ -29,9 +29,8 @@ void main() {
 
   setUp(() {
     repository = MockDashboardRepository();
-    when(repository.getBalance).thenAnswer(
-      (_) async => const Right(BalanceResponseModel(balance: 5000.50)),
-    );
+    when(repository.getUser)
+        .thenAnswer((_) async => Right(sampleUser(balance: 5000.50)));
   });
 
   /// Starts on Home and taps Send.
@@ -46,7 +45,7 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => BalanceCubit(repository: repository)),
+          BlocProvider(create: (_) => UserCubit(repository: repository)),
           BlocProvider(create: (_) => BalanceVisibilityCubit()),
           BlocProvider(create: (_) => SendAmountCubit()),
         ],
@@ -200,13 +199,12 @@ void main() {
   });
 
   testWidgets('can retry a balance that failed to load', (tester) async {
-    when(repository.getBalance)
+    when(repository.getUser)
         .thenAnswer((_) async => const Left(Failure(message: 'boom')));
     await openSend(tester);
 
-    when(repository.getBalance).thenAnswer(
-      (_) async => const Right(BalanceResponseModel(balance: 5000.50)),
-    );
+    when(repository.getUser)
+        .thenAnswer((_) async => Right(sampleUser(balance: 5000.50)));
     await tester.tap(find.text('Balance unavailable'));
     await tester.pumpAndSettle();
     expect(find.text('₦5,000'), findsOneWidget);

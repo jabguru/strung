@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:strung/features/authentication/data/models/user.dart';
 import 'package:strung/features/authentication/domain/repositories/authentication_repository.dart';
 
 class LoginCubit extends Cubit<LoginState> {
@@ -14,7 +15,7 @@ class LoginCubit extends Cubit<LoginState> {
     res.fold(
       (failure) =>
           emit(LoginError(message: failure.message, title: failure.title)),
-      (_) => emit(LoginSuccess()),
+      (data) => emit(LoginSuccess(user: data.user)),
     );
   }
 }
@@ -29,7 +30,12 @@ final class LoginInitial extends LoginState {}
 
 final class LoginLoading extends LoginState {}
 
-final class LoginSuccess extends LoginState {}
+final class LoginSuccess extends LoginState {
+  final UserModel user;
+  const LoginSuccess({required this.user});
+  @override
+  List<Object?> get props => [user];
+}
 
 final class LoginError extends LoginState {
   final String message;

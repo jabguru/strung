@@ -10,10 +10,8 @@ class Endpoints {
   static const String getHealthStatus = '/health';
 
   // ! AUTHENTICATION
-  static const String login = '/auth/login';
-
-  // ! DASHBOARD
-  static const String getBalance = '/account/balance';
+  static const String login = '/auth/customer/login';
+  static const String getUser = '/auth/me';
 
   // Add new feature endpoints below, grouped with a `// ! FEATURE_NAME` banner,
   // matching the convention new-flutter-feature looks for when adding to this file.

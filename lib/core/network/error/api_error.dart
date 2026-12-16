@@ -56,7 +56,10 @@ class ApiError implements Exception {
                   errorMessage = splitString.last;
                 }
               } else if (data.containsKey('message')) {
-                errorMessage = data['message'] as String;
+                // One message, or a list of them when several fields are wrong.
+                final message = data['message'];
+                final first = message is List ? message.firstOrNull : message;
+                if (first is String) errorMessage = first;
               }
             }
           }

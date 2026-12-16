@@ -8,15 +8,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:strung/core/network/error/failures.dart';
-import 'package:strung/features/dashboard/data/models/balance_response.dart';
+import 'package:strung/features/authentication/data/models/user.dart';
 import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_dots.dart';
 import 'package:strung/global/theme/theme.dart';
 import 'package:toastification/toastification.dart';
+
+import '../../../../sample_user.dart';
 
 class MockDashboardRepository extends Mock implements DashboardRepository {}
 
@@ -25,9 +27,8 @@ void main() {
 
   setUp(() {
     repository = MockDashboardRepository();
-    when(repository.getBalance).thenAnswer(
-      (_) async => const Right(BalanceResponseModel(balance: 2000000.50)),
-    );
+    when(repository.getUser)
+        .thenAnswer((_) async => Right(sampleUser(balance: 2000000.50)));
   });
 
   Future<void> pumpScreen(
@@ -40,7 +41,7 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => BalanceCubit(repository: repository)),
+          BlocProvider(create: (_) => UserCubit(repository: repository)),
           BlocProvider(create: (_) => BalanceVisibilityCubit()),
           BlocProvider(create: (_) => SendAmountCubit()),
         ],
@@ -91,14 +92,13 @@ void main() {
   });
 
   testWidgets('can retry after the balance fails to load', (tester) async {
-    when(repository.getBalance)
+    when(repository.getUser)
         .thenAnswer((_) async => const Left(Failure(message: 'boom')));
     await pumpScreen(tester);
     expect(balance, findsNothing);
 
-    when(repository.getBalance).thenAnswer(
-      (_) async => const Right(BalanceResponseModel(balance: 2000000.50)),
-    );
+    when(repository.getUser)
+        .thenAnswer((_) async => Right(sampleUser(balance: 2000000.50)));
     await tester.tap(find.text("Couldn't load balance. Try again"));
     await tester.pumpAndSettle();
     expect(balance, findsOneWidget);
@@ -121,8 +121,8 @@ void main() {
 
   testWidgets('pulling down reloads the balance', (tester) async {
     await pumpScreen(tester);
-    final reload = Completer<Either<Failure, BalanceResponseModel>>();
-    when(repository.getBalance).thenAnswer((_) => reload.future);
+    final reload = Completer<Either<Failure, UserModel>>();
+    when(repository.getUser).thenAnswer((_) => reload.future);
 
     await tester.timedDrag(
       find.text('Quick Send'),
@@ -139,12 +139,12 @@ void main() {
     );
     expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
 
-    reload.complete(const Right(BalanceResponseModel(balance: 1500.25)));
+    reload.complete(Right(sampleUser(balance: 1500.25)));
     await tester.pumpAndSettle();
     expect(find.text('₦1,500'), findsOneWidget);
     expect(find.text('.25'), findsOneWidget);
     expect(find.byType(CupertinoActivityIndicator), findsNothing);
-    verify(repository.getBalance).called(2);
+    verify(repository.getUser).called(2);
   }, variant: TargetPlatformVariant.mobile());
 
   testWidgets('a short pull does not reload the balance', (tester) async {
@@ -157,8 +157,27 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    verify(repository.getBalance).called(1);
+    verify(repository.getUser).called(1);
   }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('shows who is logged in', (tester) async {
+    await pumpScreen(tester);
+    expect(find.text('Hi, Jason'), findsOneWidget);
+    expect(find.text('@bigshark001'), findsOneWidget);
+  });
+
+  testWidgets('hides a missing account number', (tester) async {
+    when(repository.getUser)
+        .thenAnswer((_) async => Right(sampleUser(accountNumber: null)));
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('••••••••••'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      find.text('Account number copied', skipOffstage: false),
+      findsNothing,
+    );
+  });
 
   testWidgets('copies the account number', (tester) async {
     String? copied;

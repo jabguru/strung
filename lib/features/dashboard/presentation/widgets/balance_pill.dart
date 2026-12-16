@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_dots.dart';
 import 'package:strung/gen/assets.gen.dart';
@@ -16,9 +16,9 @@ class BalancePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<BalanceCubit>().state;
+    final state = context.watch<UserCubit>().state;
     final isVisible = context.watch<BalanceVisibilityCubit>().state;
-    final hasFailed = state is BalanceError;
+    final hasFailed = state is UserError;
     final style = context.textTheme.bodyMedium
         .size(16.0)
         .lh(24.0 / 16.0)
@@ -30,7 +30,7 @@ class BalancePill extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: hasFailed
-              ? context.read<BalanceCubit>().getBalance
+              ? context.read<UserCubit>().getUser
               : context.read<BalanceVisibilityCubit>().toggle,
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -52,14 +52,14 @@ class BalancePill extends StatelessWidget {
                         _buildResizing(
                           context,
                           child: switch (state) {
-                            BalanceSuccess(:final balance) when isVisible => Text(
+                            UserSuccess(:final balance) when isVisible => Text(
                               key: const ValueKey('balance'),
                               '₦${NumberFormat('#,##0', 'en').format(balance.truncate())}',
                               style: style.w600,
                             ),
                             _ => BalanceDots(
                               key: const ValueKey('dots'),
-                              isLoading: state is! BalanceSuccess,
+                              isLoading: state is! UserSuccess,
                               color: AppColors.white,
                               size: 4.0,
                               gap: 4.0,

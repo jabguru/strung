@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:strung/features/authentication/presentation/cubit/login_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/colors.dart';
@@ -58,13 +59,10 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    // Navigate to the home screen till real endpoints are added
-    context.router.replaceAll([const HomeRoute()]);
-
-    // context.read<LoginCubit>().login(
-    //   email: _emailController.text.trim(),
-    //   password: _passwordController.text,
-    // );
+    context.read<LoginCubit>().login(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
   }
 
   void _onStateChanged(BuildContext context, LoginState state) {
@@ -73,8 +71,9 @@ class _LoginScreenState extends State<LoginScreen> {
         break;
       case LoginLoading():
         context.showLoader();
-      case LoginSuccess():
+      case LoginSuccess(:final user):
         context.hideLoader();
+        context.read<UserCubit>().setUser(user);
         context.router.replaceAll([const HomeRoute()]);
       case LoginError(:final title, :final message):
         context.hideLoader();
