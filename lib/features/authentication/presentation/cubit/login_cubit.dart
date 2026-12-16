@@ -4,9 +4,7 @@ import 'package:strung/features/authentication/domain/repositories/authenticatio
 
 class LoginCubit extends Cubit<LoginState> {
   final AuthenticationRepository _repository;
-  LoginCubit({required AuthenticationRepository repository})
-    : _repository = repository,
-      super(LoginInitial());
+  LoginCubit({required this._repository}) : super(LoginInitial());
 
   Future<void> login({required String email, required String password}) async {
     if (state is LoginLoading) return;

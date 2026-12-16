@@ -1,10 +1,9 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strung/core/storage/key_value_local_storage.dart';
 import 'package:strung/core/storage/local_storage_exception.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPrefStorage implements KeyValueLocalStorage {
-  const SharedPrefStorage({required SharedPreferencesAsync sharedPreferences})
-    : _sharedPreferences = sharedPreferences;
+  const SharedPrefStorage({required this._sharedPreferences});
 
   final SharedPreferencesAsync _sharedPreferences;
 

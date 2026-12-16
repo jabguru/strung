@@ -8,8 +8,7 @@ import 'package:strung/features/dashboard/domain/repositories/dashboard_reposito
 class DashboardRepositoryImpl extends BaseRepository
     implements DashboardRepository {
   final DashboardRemoteDataSource _remoteDataSource;
-  DashboardRepositoryImpl({required DashboardRemoteDataSource remoteDataSource})
-    : _remoteDataSource = remoteDataSource;
+  DashboardRepositoryImpl({required this._remoteDataSource});
 
   @override
   Future<Either<Failure, BalanceResponseModel>> getBalance() =>

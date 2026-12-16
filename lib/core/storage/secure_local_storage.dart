@@ -1,11 +1,10 @@
-import 'package:strung/core/storage/key_value_local_storage.dart';
-import 'package:strung/core/storage/local_storage_exception.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:strung/core/storage/key_value_local_storage.dart';
+import 'package:strung/core/storage/local_storage_exception.dart';
 
 class SecureLocalStorage implements KeyValueLocalStorage {
-  const SecureLocalStorage({required FlutterSecureStorage storage})
-    : _storage = storage;
+  const SecureLocalStorage({required this._storage});
 
   final FlutterSecureStorage _storage;
 

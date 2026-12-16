@@ -1,9 +1,9 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:strung/core/network/custom_dio_logger.dart';
 import 'package:strung/core/network/endpoints.dart';
 import 'package:strung/core/network/error/api_error.dart';
 import 'package:strung/core/network/session_timeout_interceptor.dart';
-import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 
 enum RequestMethod { get, post, put, patch, delete, download }
 
@@ -44,9 +44,7 @@ Future<Map<String, dynamic>> networkHeaders({required String token}) async {
 }
 
 final class NetworkProviderImpl implements NetworkProvider {
-  NetworkProviderImpl({required bool isDebug, VoidCallback? onSessionTimeout})
-    : _isDebug = isDebug,
-      _onSessionTimeout = onSessionTimeout;
+  NetworkProviderImpl({required this._isDebug, this._onSessionTimeout});
 
   final bool _isDebug;
   VoidCallback? _onSessionTimeout;

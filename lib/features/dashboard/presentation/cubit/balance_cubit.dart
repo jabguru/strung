@@ -4,9 +4,7 @@ import 'package:strung/features/dashboard/domain/repositories/dashboard_reposito
 
 class BalanceCubit extends Cubit<BalanceState> {
   final DashboardRepository _repository;
-  BalanceCubit({required DashboardRepository repository})
-    : _repository = repository,
-      super(BalanceInitial());
+  BalanceCubit({required this._repository}) : super(BalanceInitial());
 
   Future<void> getBalance() async {
     if (state is BalanceLoading) return;

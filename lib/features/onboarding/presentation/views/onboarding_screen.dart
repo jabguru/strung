@@ -83,8 +83,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   /// Scroll position in pages, kept in range while the edges bounce.
   double get _page {
-    if (!_pageController.hasClients || !_pageController.position.haveDimensions)
+    if (!_pageController.hasClients ||
+        !_pageController.position.haveDimensions) {
       return 0.0;
+    }
     return _pageController.page!.clamp(0.0, _slides.length - 1.0);
   }
 
