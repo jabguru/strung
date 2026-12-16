@@ -1,0 +1,33 @@
+{
+  "status": "success",
+  "message": "Get All successful!",
+  "total": 3,
+  "nextPage": null,
+  "prevPage": null,
+  "count": 3,
+  "pages": 1,
+  "currentPage": 1,
+  "data": [
+    {
+      "id": "6ecdf69c-8359-4b83-821a-99a9a674ddb6",
+      "firstName": "Halima",
+      "lastName": "Ogunleye",
+      "username": "halima.ogunleye093",
+      "photo": "https://randomuser.me/api/portraits/women/63.jpg"
+    },
+    {
+      "id": "2030c444-a6b6-41d6-a10e-320d2c0489c2",
+      "firstName": "Dan",
+      "lastName": "Customer",
+      "username": "customer2",
+      "photo": null
+    },
+    {
+      "id": "9623f33c-e8ce-4aa6-a7a5-1df18c0a9127",
+      "firstName": "Halima",
+      "lastName": "Lawal",
+      "username": "halima.lawal013",
+      "photo": "https://randomuser.me/api/portraits/women/0.jpg"
+    }
+  ]
+}

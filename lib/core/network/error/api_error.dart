@@ -1,12 +1,15 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:strung/core/network/session_timeout_interceptor.dart';
 
 class ApiError implements Exception {
   ApiError({
     this.errorCode = '400',
     required this.errorMessage,
     this.errorTitle,
+    this.mayHaveSucceeded = false,
   });
 
   factory ApiError.fromDioError(Object error) {
@@ -31,7 +34,7 @@ class ApiError implements Exception {
           errorMessage = 'Receive timeout in connection';
           errorCode = 'RECEIVE_TIMEOUT';
         case DioExceptionType.unknown || DioExceptionType.badResponse:
-          if (dioError.response?.statusCode == 401 ||
+          if (isSessionExpired(dioError.response) ||
               dioError.response?.statusCode == 300) {
             errorTitle = 'Session expired';
             errorMessage = 'Please log in again to continue.';
@@ -84,12 +87,39 @@ class ApiError implements Exception {
       errorCode: errorCode,
       errorMessage: errorMessage,
       errorTitle: errorTitle,
+      mayHaveSucceeded: _mayHaveSucceeded(error),
     );
   }
 
   final String errorCode;
   final String errorMessage;
   final String? errorTitle;
+
+  /// Whether the server may have done what was asked anyway, such as when the
+  /// connection drops before its answer arrives.
+  final bool mayHaveSucceeded;
+
+  static bool _mayHaveSucceeded(Object error) {
+    if (error is! DioException) return false;
+    return switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.badCertificate => false,
+      DioExceptionType.connectionError => !_neverConnected(error.error),
+      DioExceptionType.badResponse =>
+        (error.response?.statusCode ?? 500) >= 500,
+      _ => true,
+    };
+  }
+
+  /// Dio reports a connection that never opened the same way as one that was
+  /// lost after the request was sent. Only the first is safe to repeat.
+  static bool _neverConnected(Object? error) =>
+      error is SocketException &&
+      const [
+        'Failed host lookup',
+        'Connection refused',
+        'Connection failed',
+      ].any(error.message.startsWith);
 
   static String _handleException(dynamic exception) {
     if (exception is String) {

@@ -18,9 +18,9 @@ void main() {
     expect(user.balance, 100000.0);
   });
 
-  test('accepts the balance as text', () {
+  test('reads the balance from kobo, as text or a number', () {
     expect(UserModel.fromMap(json()..['balance'] = '0.00').balance, 0.0);
-    expect(UserModel.fromMap(json()..['balance'] = '1500.25').balance, 1500.25);
+    expect(UserModel.fromMap(json()..['balance'] = 150025).balance, 1500.25);
   });
 
   test('works without an account number', () {

@@ -40,6 +40,7 @@ class UserModelMapper extends ClassMapperBase<UserModel> {
   static const Field<UserModel, double> _f$balance = Field(
     'balance',
     _$balance,
+    hook: KoboHook(),
   );
   static String? _$lastName(UserModel v) => v.lastName;
   static const Field<UserModel, String> _f$lastName = Field(

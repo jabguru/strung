@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/global/theme/colors.dart';
-import 'package:strung/global/util/extensions/context_extension.dart';
+import 'package:strung/global/util/extensions/extensions.dart';
 
 /// A round photo, with the Strung badge for people who have an account.
 class DashboardAvatar extends StatelessWidget {
   const DashboardAvatar({
-    required this.image,
+    required AssetGenImage this.image,
     required this.size,
     this.showBadge = true,
     super.key,
-  });
+  }) : photoUrl = null;
 
-  final AssetGenImage image;
+  /// Shows a person icon until the photo at [photoUrl] loads, or for good if
+  /// there isn't one.
+  const DashboardAvatar.network({
+    required this.photoUrl,
+    required this.size,
+    this.showBadge = true,
+    super.key,
+  }) : image = null;
+
+  final AssetGenImage? image;
+  final String? photoUrl;
   final double size;
   final bool showBadge;
 
@@ -28,14 +38,17 @@ class DashboardAvatar extends StatelessWidget {
         children: [
           Positioned.fill(
             child: ClipOval(
-              child: ColoredBox(
-                color: AppColors.yellow200,
-                child: image.image(
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.medium,
-                  excludeFromSemantics: true,
+              child: switch (image) {
+                final image? => ColoredBox(
+                  color: AppColors.yellow200,
+                  child: image.image(
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
+                    excludeFromSemantics: true,
+                  ),
                 ),
-              ),
+                null => _buildNetworkPhoto(context),
+              },
             ),
           ),
           if (showBadge)
@@ -60,6 +73,39 @@ class DashboardAvatar extends StatelessWidget {
                   excludeFromSemantics: true,
                 ),
               ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNetworkPhoto(BuildContext context) {
+    final photoUrl = this.photoUrl ?? '';
+
+    return ColoredBox(
+      color: AppColors.surfaceMuted,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(size * 0.05),
+            child: Assets.images.userCircle.svg(excludeFromSemantics: true),
+          ),
+          if (photoUrl.isNotEmpty)
+            Image.network(
+              photoUrl,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              frameBuilder: (_, child, frame, wasLoadedAtOnce) =>
+                  wasLoadedAtOnce
+                  ? child
+                  : AnimatedOpacity(
+                      opacity: frame == null ? 0.0 : 1.0,
+                      duration: context.motion(200),
+                      child: child,
+                    ),
             ),
         ],
       ),

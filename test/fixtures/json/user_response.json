@@ -14,7 +14,7 @@
     "isActive": true,
     "accountNumber": "2811107942",
     "verificationLevel": 1,
-    "balance": 100000,
+    "balance": "10000000.00",
     "type": "customer"
   }
 }

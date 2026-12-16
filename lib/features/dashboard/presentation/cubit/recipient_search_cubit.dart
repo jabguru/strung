@@ -1,50 +1,99 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:strung/features/dashboard/presentation/sample_recipients.dart';
+import 'package:strung/features/dashboard/data/models/recipient.dart';
+import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
 
-/// Finds people by name or username. Searches the sample people until there is
-/// an endpoint to call.
+/// Finds people by name or username, shortly after typing stops.
 class RecipientSearchCubit extends Cubit<RecipientSearchState> {
-  RecipientSearchCubit() : super(const RecipientSearchState());
+  final DashboardRepository _repository;
+
+  /// Left out of the results, since nobody can send money to themselves.
+  final String? _userId;
+
+  RecipientSearchCubit({required this._repository, this._userId})
+    : super(const RecipientSearchState());
+
+  static const pause = Duration(milliseconds: 350);
+
+  Timer? _timer;
 
   void search(String text) {
-    final query = _normalize(text);
+    final query = text.trim().replaceFirst(RegExp('^@'), '');
+    if (query == state.query) return;
+
+    _timer?.cancel();
+    if (query.isEmpty) {
+      emit(const RecipientSearchState());
+      return;
+    }
+    // The last results stay up until the new ones arrive.
     emit(
       RecipientSearchState(
         query: query,
-        results: query.isEmpty
-            ? const []
-            : SampleRecipients.all
-                  .where((recipient) => _matches(recipient, query))
-                  .toList(),
+        status: RecipientSearchStatus.loading,
+        results: state.results,
+      ),
+    );
+    _timer = Timer(pause, _load);
+  }
+
+  void retry() {
+    if (state.status != RecipientSearchStatus.error) return;
+    emit(
+      RecipientSearchState(
+        query: state.query,
+        status: RecipientSearchStatus.loading,
+      ),
+    );
+    _load();
+  }
+
+  Future<void> _load() async {
+    final query = state.query;
+    final res = await _repository.getRecipients(search: query);
+    // Something else has been typed since.
+    if (isClosed || query != state.query) return;
+    emit(
+      res.fold(
+        (_) => RecipientSearchState(
+          query: query,
+          status: RecipientSearchStatus.error,
+        ),
+        (people) => RecipientSearchState(
+          query: query,
+          status: RecipientSearchStatus.success,
+          results: people.where((person) => person.id != _userId).toList(),
+        ),
       ),
     );
   }
 
-  /// Whether the username, the name or any word in it starts with [query].
-  bool _matches(Recipient recipient, String query) {
-    final name = _normalize(recipient.name);
-    return _normalize(recipient.username).startsWith(query) ||
-        name.startsWith(query) ||
-        name.split(' ').any((word) => word.startsWith(query));
+  @override
+  Future<void> close() {
+    _timer?.cancel();
+    return super.close();
   }
-
-  /// Ignores capitals, a leading @, and the accent in "kyōkotsu".
-  String _normalize(String text) => text
-      .trim()
-      .toLowerCase()
-      .replaceFirst(RegExp('^@'), '')
-      .replaceAll('ō', 'o');
 }
 
+enum RecipientSearchStatus { initial, loading, success, error }
+
 final class RecipientSearchState extends Equatable {
-  const RecipientSearchState({this.query = '', this.results = const []});
+  const RecipientSearchState({
+    this.query = '',
+    this.status = RecipientSearchStatus.initial,
+    this.results = const [],
+  });
 
   final String query;
-  final List<Recipient> results;
+  final RecipientSearchStatus status;
+
+  /// While loading, those of the search before.
+  final List<RecipientModel> results;
 
   bool get isSearching => query.isNotEmpty;
 
   @override
-  List<Object?> get props => [query, results];
+  List<Object?> get props => [query, status, results];
 }

@@ -37,4 +37,39 @@ void main() {
     expect(failure?.message, 'boom');
     expect(failure?.title, 'Error');
   });
+
+  final failures = <String, (ApiError, Failure)>{
+    'a refusal': (
+      ApiError(errorMessage: 'Wrong PIN'),
+      const Failure(message: 'Wrong PIN'),
+    ),
+    'a lost answer': (
+      ApiError(errorMessage: 'Timeout', mayHaveSucceeded: true),
+      const UnconfirmedTransferFailure(),
+    ),
+    'an expired session': (
+      ApiError(errorMessage: 'Expired', errorCode: 'SESSION_TIMEOUT'),
+      const SessionExpiredFailure(),
+    ),
+  };
+  failures.forEach((name, pair) {
+    test('tells $name apart when sending money', () async {
+      when(
+        () => remoteDataSource.transfer(
+          recipientId: 'ada',
+          amount: 10.0,
+          pin: '1234',
+        ),
+      ).thenThrow(pair.$1);
+
+      final result = await repository.transfer(
+        recipientId: 'ada',
+        amount: 10.0,
+        pin: '1234',
+      );
+      final failure = result.getLeft().toNullable();
+      expect(failure, pair.$2);
+      expect(failure.runtimeType, pair.$2.runtimeType);
+    });
+  });
 }

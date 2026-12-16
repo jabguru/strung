@@ -2,12 +2,16 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:strung/features/dashboard/data/models/recipient.dart';
+import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:strung/features/dashboard/presentation/cubit/recipient_search_cubit.dart';
-import 'package:strung/features/dashboard/presentation/sample_recipients.dart';
+import 'package:strung/features/dashboard/presentation/cubit/suggested_recipients_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/widgets/confirm_transfer_sheet.dart';
 import 'package:strung/features/dashboard/presentation/widgets/contact_item.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_avatar.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_section_title.dart';
+import 'package:strung/features/dashboard/presentation/widgets/people_placeholder.dart';
 import 'package:strung/features/dashboard/presentation/widgets/person_tile.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/global/routes/app_router.dart';
@@ -15,6 +19,7 @@ import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
 import 'package:strung/global/widgets/app_back_button.dart';
 import 'package:strung/global/widgets/app_text_field.dart';
+import 'package:strung/global/widgets/pressable.dart';
 import 'package:strung/global/widgets/space.dart';
 
 @RoutePage()
@@ -34,21 +39,36 @@ class _SendRecipientScreenState extends State<SendRecipientScreen> {
     super.dispose();
   }
 
-  Future<void> _select(Recipient recipient) async {
+  Future<void> _select(RecipientModel recipient) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final isConfirmed = await showConfirmTransferSheet(
+    final description = await showConfirmTransferSheet(
       context,
       recipient: recipient,
     );
-    if (!isConfirmed || !mounted) return;
-    context.router.push(SendPinRoute(recipient: recipient));
+    if (description == null || !mounted) return;
+    context.router.push(
+      SendPinRoute(recipient: recipient, description: description),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      // Lives with the screen, so each visit starts with an empty search.
-      create: (_) => RecipientSearchCubit(),
+    final repository = context.read<DashboardRepository>();
+    final userId = context.read<UserCubit>().state.user?.id;
+
+    return MultiBlocProvider(
+      // These live with the screen, so each visit starts with an empty search.
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              RecipientSearchCubit(repository: repository, userId: userId),
+        ),
+        BlocProvider(
+          create: (_) =>
+              SuggestedRecipientsCubit(repository: repository, userId: userId)
+                ..load(),
+        ),
+      ],
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
         child: Scaffold(
@@ -87,7 +107,7 @@ class _SendRecipientScreenState extends State<SendRecipientScreen> {
                             // fade again with every letter.
                             key: ValueKey(state.isSearching),
                             child: state.isSearching
-                                ? _buildResults(context, state.results)
+                                ? _buildResults(context, state)
                                 : _buildSuggestions(context),
                           ),
                         ),
@@ -163,48 +183,93 @@ class _SendRecipientScreenState extends State<SendRecipientScreen> {
   }
 
   Widget _buildSuggestions(BuildContext context) {
+    return BlocBuilder<SuggestedRecipientsCubit, SuggestedRecipientsState>(
+      builder: (context, state) => _buildFading(
+        context,
+        key: ValueKey(state.runtimeType),
+        child: switch (state) {
+          SuggestedRecipientsLoading() => _buildSuggestedPeople(context),
+          SuggestedRecipientsSuccess(:final saved, :final recent) =>
+            _buildSuggestedPeople(context, saved: saved, recent: recent),
+          SuggestedRecipientsError() => _buildError(
+            context,
+            onRetry: context.read<SuggestedRecipientsCubit>().load,
+          ),
+        },
+      ),
+    );
+  }
+
+  /// Grey shapes take the place of either list while it is null.
+  Widget _buildSuggestedPeople(
+    BuildContext context, {
+    List<RecipientModel>? saved,
+    List<RecipientModel>? recent,
+  }) {
     final padding = EdgeInsets.symmetric(horizontal: context.eqW(16.0));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: padding,
-          child: const DashboardSectionTitle('Saved Recipients'),
-        ),
-        VerticalSpacing(context.eqH(12.0)),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: padding,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: context.eqW(12.0),
-            children: [
-              for (final recipient in SampleRecipients.saved)
-                ContactItem(
-                  name: recipient.name,
-                  onTap: () => _select(recipient),
-                  child: DashboardAvatar(
-                    image: recipient.image,
-                    size: context.eqR(60.0),
-                    showBadge: recipient.hasBadge,
-                  ),
-                ),
-            ],
+        if (saved == null || saved.isNotEmpty) ...[
+          Padding(
+            padding: padding,
+            child: const DashboardSectionTitle('Saved Recipients'),
           ),
-        ),
-        VerticalSpacing(context.eqH(32.0)),
-        Padding(
-          padding: padding,
-          child: const DashboardSectionTitle('Recent Recipients'),
-        ),
-        VerticalSpacing(context.eqH(16.0)),
-        _buildPeople(context, SampleRecipients.recent),
+          VerticalSpacing(context.eqH(12.0)),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: padding,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: context.eqW(12.0),
+              children: [
+                if (saved == null)
+                  for (var i = 0; i < SuggestedRecipientsCubit.savedCount; i++)
+                    ContactItem(
+                      name: '',
+                      child: PlaceholderShape(
+                        width: context.eqR(60.0),
+                        height: context.eqR(60.0),
+                      ),
+                    )
+                else
+                  for (final recipient in saved)
+                    ContactItem(
+                      name: recipient.firstName,
+                      onTap: () => _select(recipient),
+                      child: DashboardAvatar.network(
+                        photoUrl: recipient.photo,
+                        size: context.eqR(60.0),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+          VerticalSpacing(context.eqH(32.0)),
+        ],
+        if (recent == null || recent.isNotEmpty) ...[
+          Padding(
+            padding: padding,
+            child: const DashboardSectionTitle('Recent Recipients'),
+          ),
+          VerticalSpacing(context.eqH(16.0)),
+          _buildPeople(context, recent),
+        ],
       ],
     );
   }
 
-  Widget _buildResults(BuildContext context, List<Recipient> results) {
+  Widget _buildResults(BuildContext context, RecipientSearchState state) {
+    if (state.status == RecipientSearchStatus.error) {
+      return _buildError(
+        context,
+        onRetry: context.read<RecipientSearchCubit>().retry,
+      );
+    }
+    final isLoading = state.status == RecipientSearchStatus.loading;
+    final results = state.results;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -213,7 +278,11 @@ class _SendRecipientScreenState extends State<SendRecipientScreen> {
           child: Semantics(
             liveRegion: true,
             child: Text(
-              results.isEmpty ? 'No one found' : 'Search results',
+              isLoading
+                  ? 'Searching…'
+                  : results.isEmpty
+                  ? 'No one found'
+                  : 'Search results',
               style: context.textTheme.bodyMedium.w600
                   .size(14.0)
                   .lh(20.0 / 14.0)
@@ -222,29 +291,66 @@ class _SendRecipientScreenState extends State<SendRecipientScreen> {
           ),
         ),
         VerticalSpacing(context.eqH(16.0)),
-        _buildPeople(context, results),
+        _buildPeople(context, isLoading && results.isEmpty ? null : results),
       ],
     );
   }
 
-  Widget _buildPeople(BuildContext context, List<Recipient> people) {
+  Widget _buildError(BuildContext context, {required VoidCallback onRetry}) {
+    final style = context.textTheme.bodyMedium.size(14.0).lh(20.0 / 14.0);
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: context.eqW(16.0)),
       child: Column(
-        spacing: context.eqH(20.0),
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final recipient in people)
-            PersonTile(
-              avatar: DashboardAvatar(
-                image: recipient.image,
-                size: context.eqR(40.0),
-              ),
-              name: recipient.name,
-              detail: '@${recipient.username}',
-              onTap: () => _select(recipient),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              "We couldn't load people. Check your internet and try again.",
+              style: style.c(AppColors.textTertiary),
             ),
+          ),
+          Semantics(
+            button: true,
+            child: Pressable(
+              onTap: onRetry,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: context.eqH(12.0)),
+                child: Text(
+                  'Try again',
+                  style: style.w600.c(AppColors.primary),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  /// Grey shapes take the place of [people] while it is null.
+  Widget _buildPeople(BuildContext context, List<RecipientModel>? people) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: context.eqW(16.0)),
+      child: people == null
+          ? const PeoplePlaceholder()
+          : Column(
+              spacing: context.eqH(20.0),
+              children: [
+                for (final recipient in people)
+                  PersonTile(
+                    key: ValueKey(recipient.id),
+                    avatar: DashboardAvatar.network(
+                      photoUrl: recipient.photo,
+                      size: context.eqR(40.0),
+                    ),
+                    name: recipient.name,
+                    detail: '@${recipient.username}',
+                    onTap: () => _select(recipient),
+                  ),
+              ],
+            ),
     );
   }
 }

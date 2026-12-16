@@ -1,0 +1,24 @@
+{
+  "status": "success",
+  "transaction": {
+    "id": "transaction-1",
+    "userId": "user-1",
+    "amount": 150050,
+    "fee": 1000,
+    "description": "Lunch money",
+    "reference": "STR-8F4D2A91",
+    "currency": "NGN",
+    "type": "debit",
+    "status": "success",
+    "senderFirstName": "David",
+    "senderLastName": "Adeyemi",
+    "senderUsername": "david.adeyemi001",
+    "senderPhoto": "https://randomuser.me/api/portraits/men/44.jpg",
+    "recipientFirstName": "Halima",
+    "recipientLastName": "Lawal",
+    "recipientUsername": "halima.lawal013",
+    "recipientPhoto": "https://randomuser.me/api/portraits/women/12.jpg",
+    "createdAt": "2026-12-16T12:00:00.000Z",
+    "updatedAt": "2026-12-16T12:00:00.000Z"
+  }
+}

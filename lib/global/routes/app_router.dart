@@ -1,7 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:strung/features/authentication/presentation/views/login_screen.dart';
-import 'package:strung/features/dashboard/presentation/sample_recipients.dart';
+import 'package:strung/features/dashboard/data/models/recipient.dart';
+import 'package:strung/features/dashboard/data/models/transaction.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
 import 'package:strung/features/dashboard/presentation/views/send_amount_screen.dart';
 import 'package:strung/features/dashboard/presentation/views/send_method_screen.dart';

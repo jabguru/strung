@@ -1,4 +1,5 @@
 import 'package:dart_mappable/dart_mappable.dart';
+import 'package:strung/core/hooks/kobo_hook.dart';
 
 part 'user.mapper.dart';
 
@@ -11,7 +12,8 @@ class UserModel with UserModelMappable {
   final String email;
   final String? accountNumber;
 
-  /// In naira. Accepts both `100000` and `"0.00"`.
+  /// In naira.
+  @MappableField(hook: KoboHook())
   final double balance;
 
   const UserModel({

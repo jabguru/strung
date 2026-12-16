@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/context_extension.dart';
@@ -23,6 +24,7 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.autofillHints,
+    this.maxLength,
   });
 
   final String label;
@@ -44,6 +46,9 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
+
+  /// Typing stops having an effect at this many characters.
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +79,10 @@ class AppTextField extends StatelessWidget {
               keyboardType: keyboardType,
               textInputAction: textInputAction,
               autofillHints: autofillHints,
+              inputFormatters: [
+                if (maxLength != null)
+                  LengthLimitingTextInputFormatter(maxLength),
+              ],
               style: textStyle.c(AppColors.textPrimary),
               cursorColor: AppColors.primary,
               cursorWidth: 1.0,

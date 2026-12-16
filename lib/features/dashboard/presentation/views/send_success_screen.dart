@@ -3,23 +3,28 @@ import 'dart:math';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
-import 'package:strung/features/dashboard/presentation/sample_recipients.dart';
+import 'package:strung/features/dashboard/data/models/recipient.dart';
+import 'package:strung/features/dashboard/data/models/transaction.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_avatar.dart';
 import 'package:strung/features/dashboard/presentation/widgets/summary_row.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
+import 'package:strung/global/util/format_naira.dart';
 import 'package:strung/global/widgets/app_button.dart';
 import 'package:strung/global/widgets/space.dart';
 
 @RoutePage()
 class SendSuccessScreen extends StatefulWidget {
-  const SendSuccessScreen({required this.recipient, super.key});
+  const SendSuccessScreen({
+    required this.recipient,
+    required this.transaction,
+    super.key,
+  });
 
-  final Recipient recipient;
+  final RecipientModel recipient;
+  final TransactionModel transaction;
 
   @override
   State<SendSuccessScreen> createState() => _SendSuccessScreenState();
@@ -27,9 +32,6 @@ class SendSuccessScreen extends StatefulWidget {
 
 class _SendSuccessScreenState extends State<SendSuccessScreen>
     with SingleTickerProviderStateMixin {
-  /// The transfer endpoint will return the real one.
-  static const _sampleReference = 'STR-8F42K9Q1';
-
   late final _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 800),
@@ -68,7 +70,7 @@ class _SendSuccessScreenState extends State<SendSuccessScreen>
 
   @override
   Widget build(BuildContext context) {
-    final amount = context.watch<SendAmountCubit>().state.formatted;
+    final amount = formatNaira(widget.transaction.amount);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -196,8 +198,8 @@ class _SendSuccessScreenState extends State<SendSuccessScreen>
               children: [
                 Text('Transfer to', style: style.c(AppColors.textTertiary)),
                 HorizontalSpacing(context.eqW(8.0)),
-                DashboardAvatar(
-                  image: widget.recipient.image,
+                DashboardAvatar.network(
+                  photoUrl: widget.recipient.photo,
                   size: context.eqR(20.0),
                   showBadge: false,
                 ),
@@ -224,10 +226,16 @@ class _SendSuccessScreenState extends State<SendSuccessScreen>
       child: Column(
         spacing: context.eqH(12.0),
         children: [
-          const SummaryRow(label: 'Transaction Ref', value: _sampleReference),
+          SummaryRow(
+            label: 'Transaction Ref',
+            value: widget.transaction.reference,
+          ),
           SummaryRow(label: 'Amount', value: amount),
-          const SummaryRow(label: 'Fee', value: '₦0.00'),
-          SummaryRow(label: 'Total', value: amount),
+          SummaryRow(label: 'Fee', value: formatNaira(widget.transaction.fee)),
+          SummaryRow(
+            label: 'Total',
+            value: formatNaira(widget.transaction.total),
+          ),
         ],
       ),
     );

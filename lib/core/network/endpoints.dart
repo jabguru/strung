@@ -13,6 +13,10 @@ class Endpoints {
   static const String login = '/auth/customer/login';
   static const String getUser = '/auth/me';
 
+  // ! DASHBOARD
+  static const String users = '/user';
+  static const String transfer = '/transaction/transfer';
+
   // Add new feature endpoints below, grouped with a `// ! FEATURE_NAME` banner,
   // matching the convention new-flutter-feature looks for when adding to this file.
 }

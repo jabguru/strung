@@ -4,9 +4,12 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:strung/features/dashboard/data/models/recipient.dart';
+import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/transfer_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/transfer_pin_cubit.dart';
-import 'package:strung/features/dashboard/presentation/sample_recipients.dart';
+import 'package:strung/features/dashboard/presentation/cubit/user_cubit.dart';
 import 'package:strung/features/dashboard/presentation/widgets/number_keypad.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/gen/fonts.gen.dart';
@@ -15,68 +18,122 @@ import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
 import 'package:strung/global/widgets/app_back_button.dart';
 import 'package:strung/global/widgets/app_button.dart';
+import 'package:strung/global/widgets/loading/loading_overlay_extension.dart';
 import 'package:strung/global/widgets/space.dart';
+import 'package:strung/global/widgets/toast.dart';
 
 @RoutePage()
 class SendPinScreen extends StatelessWidget {
-  const SendPinScreen({required this.recipient, super.key});
+  const SendPinScreen({
+    required this.recipient,
+    this.description = '',
+    super.key,
+  });
 
-  final Recipient recipient;
+  final RecipientModel recipient;
+  final String description;
 
-  /// The transfer endpoint will be called here. Nothing above Home is kept, so
-  /// that a finished transfer can't be gone back to.
   void _confirm(BuildContext context) {
-    context.router.pushAndPopUntil(
-      SendSuccessRoute(recipient: recipient),
-      predicate: (route) => route.settings.name == HomeRoute.name,
+    context.read<TransferCubit>().transfer(
+      recipientId: recipient.id,
+      amount: context.read<SendAmountCubit>().state.amount,
+      pin: context.read<TransferPinCubit>().state,
+      description: description,
     );
+  }
+
+  void _onStateChanged(BuildContext context, TransferState state) {
+    if (state is TransferLoading) {
+      context.showLoader();
+      return;
+    }
+    context.hideLoader();
+    switch (state) {
+      case TransferInitial() || TransferLoading():
+        break;
+      case TransferSuccess(:final transaction):
+        context.read<UserCubit>().refreshQuietly();
+        // Nothing above Home is kept, so that a finished transfer can't be gone
+        // back to.
+        context.router.pushAndPopUntil(
+          SendSuccessRoute(recipient: recipient, transaction: transaction),
+          predicate: (route) => route.settings.name == HomeRoute.name,
+        );
+      case TransferError(:final title, :final message, :final isUnconfirmed):
+        context.read<TransferPinCubit>().clear();
+        if (isUnconfirmed) context.read<UserCubit>().refreshQuietly();
+        showAppToast(
+          context,
+          type: isUnconfirmed ? ToastType.warning : ToastType.error,
+          title: title ?? 'Transfer failed',
+          description: message,
+          duration: Duration(seconds: isUnconfirmed ? 10 : 4),
+        );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      // Lives with the screen, so the PIN is forgotten on leaving it.
-      create: (_) => TransferPinCubit(),
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
-        child: Scaffold(
-          backgroundColor: AppColors.white,
-          body: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.eqW(16.0),
-                    vertical: context.eqH(6.0),
-                  ),
-                  child: const AppBackButton(
-                    backgroundColor: AppColors.surfaceMuted,
-                  ),
+    return MultiBlocProvider(
+      // These live with the screen, so the PIN is forgotten on leaving it.
+      providers: [
+        BlocProvider(create: (_) => TransferPinCubit()),
+        BlocProvider(
+          create: (context) =>
+              TransferCubit(repository: context.read<DashboardRepository>()),
+        ),
+      ],
+      child: BlocConsumer<TransferCubit, TransferState>(
+        listener: _onStateChanged,
+        // The outcome must be seen, so there is no leaving before it arrives.
+        builder: (context, state) => PopScope(
+          canPop: state is! TransferLoading,
+          child: _buildScreen(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.eqW(16.0),
+                  vertical: context.eqH(6.0),
                 ),
-                Expanded(
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            context.eqW(16.0),
-                            context.eqH(24.0),
-                            context.eqW(16.0),
-                            max(context.eqH(32.0), context.bottomPadding),
-                          ),
-                          child: BlocBuilder<TransferPinCubit, String>(
-                            builder: _buildContent,
-                          ),
+                child: const AppBackButton(
+                  backgroundColor: AppColors.surfaceMuted,
+                ),
+              ),
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          context.eqW(16.0),
+                          context.eqH(24.0),
+                          context.eqW(16.0),
+                          max(context.eqH(32.0), context.bottomPadding),
+                        ),
+                        child: BlocBuilder<TransferPinCubit, String>(
+                          builder: _buildContent,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

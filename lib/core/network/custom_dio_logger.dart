@@ -25,12 +25,13 @@ class DioLogger extends Interceptor {
 
   static const _secrets = {
     'password',
+    'transactionpin',
     'token',
     'refreshtoken',
     'authorization',
   };
 
-  /// Keeps passwords and tokens out of the console.
+  /// Keeps passwords, PINs and tokens out of the console.
   dynamic _redact(dynamic data) => data is Map
       ? {
           for (final MapEntry(:key, :value) in data.entries)

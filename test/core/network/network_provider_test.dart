@@ -101,4 +101,55 @@ void main() {
       expect(timeouts, 0);
     });
   });
+
+  test('a 401 about the PIN does not end the session', () async {
+    var timeouts = 0;
+    await serve(401, (_) => '{"message": "Incorrect transaction PIN"}');
+    final provider = NetworkProviderImpl(isDebug: false)
+      ..setSessionTimeoutCallback(() => timeouts++)
+      ..updateToken('token');
+
+    await expectLater(
+      provider.call(path: Endpoints.transfer, method: RequestMethod.post),
+      throwsMessage('Incorrect transaction PIN'),
+    );
+    expect(timeouts, 0);
+  });
+
+  group('whether a failed request may have worked', () {
+    Future<bool> mayHaveSucceeded() async {
+      try {
+        await NetworkProviderImpl(isDebug: false)
+            .call(path: Endpoints.transfer, method: RequestMethod.post);
+      } on ApiError catch (error) {
+        return error.mayHaveSucceeded;
+      }
+      fail('should have failed');
+    }
+
+    test('yes, if the connection drops before the answer', () async {
+      final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      server.listen((socket) => socket.listen((_) => socket.destroy()));
+      Endpoints.baseUrl = 'http://127.0.0.1:${server.port}';
+      expect(await mayHaveSucceeded(), isTrue);
+    });
+
+    test('yes, if the server breaks', () async {
+      await serve(500, (_) => '{}');
+      expect(await mayHaveSucceeded(), isTrue);
+    });
+
+    test('no, if it is turned down', () async {
+      await serve(400, (_) => '{"message": "Insufficient balance"}');
+      expect(await mayHaveSucceeded(), isFalse);
+    });
+
+    test('no, if the server cannot be reached', () async {
+      final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      Endpoints.baseUrl = 'http://127.0.0.1:${server.port}';
+      await server.close();
+      expect(await mayHaveSucceeded(), isFalse);
+    });
+  });
 }

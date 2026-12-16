@@ -28,6 +28,7 @@ void showAppToast(
   required ToastType type,
   required String title,
   String? description,
+  Duration duration = const Duration(seconds: 4),
 }) {
   toastification.show(
     context: context,
@@ -41,7 +42,7 @@ void showAppToast(
     style: description == null
         ? ToastificationStyle.simple
         : ToastificationStyle.flat,
-    autoCloseDuration: const Duration(seconds: 4),
+    autoCloseDuration: duration,
     alignment: Alignment.topCenter,
     icon: Icon(_iconFor(type), color: _colorFor(type)),
     title: Text(title),

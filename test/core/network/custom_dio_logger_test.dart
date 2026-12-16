@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:strung/core/network/custom_dio_logger.dart';
 
 void main() {
-  test('keeps passwords and tokens out of the console', () {
+  test('keeps passwords, PINs and tokens out of the console', () {
     final lines = <Object>[];
     final logger = DioLogger(
       requestHeader: true,
@@ -13,7 +13,11 @@ void main() {
     final request = RequestOptions(
       path: '/auth',
       headers: {'Authorization': 'Bearer secret-1'},
-      data: {'email': 'ada@example.com', 'password': 'secret-2'},
+      data: {
+        'email': 'ada@example.com',
+        'password': 'secret-2',
+        'transactionPin': 'secret-5',
+      },
     );
 
     logger

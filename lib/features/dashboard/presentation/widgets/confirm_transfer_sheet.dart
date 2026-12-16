@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:strung/features/dashboard/data/models/recipient.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
-import 'package:strung/features/dashboard/presentation/sample_recipients.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_avatar.dart';
 import 'package:strung/features/dashboard/presentation/widgets/person_tile.dart';
 import 'package:strung/features/dashboard/presentation/widgets/summary_row.dart';
@@ -15,13 +15,14 @@ import 'package:strung/global/widgets/eased_size.dart';
 import 'package:strung/global/widgets/space.dart';
 
 /// Asks whether [recipient] is the right person, then whether the transfer is
-/// right. Returns true once both are confirmed.
-Future<bool> showConfirmTransferSheet(
+/// right. Returns the description, which may be empty, once both are confirmed,
+/// and null otherwise.
+Future<String?> showConfirmTransferSheet(
   BuildContext context, {
-  required Recipient recipient,
-}) async {
-  final isConfirmed = await Navigator.of(context).push(
-    _BlurredSheetRoute<bool>(
+  required RecipientModel recipient,
+}) {
+  return Navigator.of(context).push(
+    _BlurredSheetRoute<String>(
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -31,7 +32,6 @@ Future<bool> showConfirmTransferSheet(
       builder: (_) => _ConfirmTransferSheet(recipient: recipient),
     ),
   );
-  return isConfirmed ?? false;
 }
 
 /// Blurs what is behind the sheet, more as the sheet opens.
@@ -67,7 +67,7 @@ class _BlurredSheetRoute<T> extends ModalBottomSheetRoute<T> {
 class _ConfirmTransferSheet extends StatefulWidget {
   const _ConfirmTransferSheet({required this.recipient});
 
-  final Recipient recipient;
+  final RecipientModel recipient;
 
   @override
   State<_ConfirmTransferSheet> createState() => _ConfirmTransferSheetState();
@@ -205,8 +205,8 @@ class _ConfirmTransferSheetState extends State<_ConfirmTransferSheet> {
         ),
         VerticalSpacing(context.eqH(32.0)),
         Center(
-          child: DashboardAvatar(
-            image: recipient.image,
+          child: DashboardAvatar.network(
+            photoUrl: recipient.photo,
             size: context.eqR(100.0),
             showBadge: false,
           ),
@@ -275,8 +275,8 @@ class _ConfirmTransferSheetState extends State<_ConfirmTransferSheet> {
                   borderRadius: BorderRadius.circular(context.eqR(16.0)),
                 ),
                 child: PersonTile(
-                  avatar: DashboardAvatar(
-                    image: recipient.image,
+                  avatar: DashboardAvatar.network(
+                    photoUrl: recipient.photo,
                     size: context.eqR(40.0),
                   ),
                   name: recipient.name,
@@ -295,6 +295,7 @@ class _ConfirmTransferSheetState extends State<_ConfirmTransferSheet> {
           labelNote: '(Optional)',
           placeholder: "What's this transfer for?",
           controller: _descriptionController,
+          maxLength: 255,
           textInputAction: TextInputAction.done,
         ),
       ],
@@ -337,7 +338,7 @@ class _ConfirmTransferSheetState extends State<_ConfirmTransferSheet> {
         AppButton.primary(
           text: _isRecipientConfirmed ? 'Confirm and send' : 'Yes, continue',
           onTap: () => _isRecipientConfirmed
-              ? Navigator.of(context).pop(true)
+              ? Navigator.of(context).pop(_descriptionController.text.trim())
               : _showStep(isRecipientConfirmed: true),
         ),
         AppButton.secondary(
@@ -346,7 +347,7 @@ class _ConfirmTransferSheetState extends State<_ConfirmTransferSheet> {
           foregroundColor: AppColors.textSecondary,
           onTap: () => _isRecipientConfirmed
               ? _showStep(isRecipientConfirmed: false)
-              : Navigator.of(context).pop(false),
+              : Navigator.of(context).pop(),
         ),
       ],
     );

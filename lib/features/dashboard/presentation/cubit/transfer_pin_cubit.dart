@@ -12,6 +12,8 @@ class TransferPinCubit extends Cubit<String> {
     if (!isComplete) emit('$state$digit');
   }
 
+  void clear() => emit('');
+
   void deleteLast() {
     if (state.isNotEmpty) emit(state.substring(0, state.length - 1));
   }

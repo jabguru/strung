@@ -94,12 +94,17 @@ class SendMethodRoute extends PageRouteInfo<void> {
 /// [SendPinScreen]
 class SendPinRoute extends PageRouteInfo<SendPinRouteArgs> {
   SendPinRoute({
-    required Recipient recipient,
+    required RecipientModel recipient,
+    String description = '',
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          SendPinRoute.name,
-         args: SendPinRouteArgs(recipient: recipient, key: key),
+         args: SendPinRouteArgs(
+           recipient: recipient,
+           description: description,
+           key: key,
+         ),
          initialChildren: children,
        );
 
@@ -109,32 +114,44 @@ class SendPinRoute extends PageRouteInfo<SendPinRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<SendPinRouteArgs>();
-      return SendPinScreen(recipient: args.recipient, key: args.key);
+      return SendPinScreen(
+        recipient: args.recipient,
+        description: args.description,
+        key: args.key,
+      );
     },
   );
 }
 
 class SendPinRouteArgs {
-  const SendPinRouteArgs({required this.recipient, this.key});
+  const SendPinRouteArgs({
+    required this.recipient,
+    this.description = '',
+    this.key,
+  });
 
-  final Recipient recipient;
+  final RecipientModel recipient;
+
+  final String description;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'SendPinRouteArgs{recipient: $recipient, key: $key}';
+    return 'SendPinRouteArgs{recipient: $recipient, description: $description, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! SendPinRouteArgs) return false;
-    return recipient == other.recipient && key == other.key;
+    return recipient == other.recipient &&
+        description == other.description &&
+        key == other.key;
   }
 
   @override
-  int get hashCode => recipient.hashCode ^ key.hashCode;
+  int get hashCode => recipient.hashCode ^ description.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -157,12 +174,17 @@ class SendRecipientRoute extends PageRouteInfo<void> {
 /// [SendSuccessScreen]
 class SendSuccessRoute extends PageRouteInfo<SendSuccessRouteArgs> {
   SendSuccessRoute({
-    required Recipient recipient,
+    required RecipientModel recipient,
+    required TransactionModel transaction,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          SendSuccessRoute.name,
-         args: SendSuccessRouteArgs(recipient: recipient, key: key),
+         args: SendSuccessRouteArgs(
+           recipient: recipient,
+           transaction: transaction,
+           key: key,
+         ),
          initialChildren: children,
        );
 
@@ -172,32 +194,44 @@ class SendSuccessRoute extends PageRouteInfo<SendSuccessRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<SendSuccessRouteArgs>();
-      return SendSuccessScreen(recipient: args.recipient, key: args.key);
+      return SendSuccessScreen(
+        recipient: args.recipient,
+        transaction: args.transaction,
+        key: args.key,
+      );
     },
   );
 }
 
 class SendSuccessRouteArgs {
-  const SendSuccessRouteArgs({required this.recipient, this.key});
+  const SendSuccessRouteArgs({
+    required this.recipient,
+    required this.transaction,
+    this.key,
+  });
 
-  final Recipient recipient;
+  final RecipientModel recipient;
+
+  final TransactionModel transaction;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'SendSuccessRouteArgs{recipient: $recipient, key: $key}';
+    return 'SendSuccessRouteArgs{recipient: $recipient, transaction: $transaction, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! SendSuccessRouteArgs) return false;
-    return recipient == other.recipient && key == other.key;
+    return recipient == other.recipient &&
+        transaction == other.transaction &&
+        key == other.key;
   }
 
   @override
-  int get hashCode => recipient.hashCode ^ key.hashCode;
+  int get hashCode => recipient.hashCode ^ transaction.hashCode ^ key.hashCode;
 }
 
 /// generated route for
