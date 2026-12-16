@@ -99,8 +99,11 @@ class $AssetsImagesGen {
   /// File path: assets/images/lock.svg
   SvgGenImage get lock => const SvgGenImage('assets/images/lock.svg');
 
-  /// File path: assets/images/logo.svg
-  SvgGenImage get logo => const SvgGenImage('assets/images/logo.svg');
+  /// File path: assets/images/logo_mark.svg
+  SvgGenImage get logoMark => const SvgGenImage('assets/images/logo_mark.svg');
+
+  /// File path: assets/images/logo_word.svg
+  SvgGenImage get logoWord => const SvgGenImage('assets/images/logo_word.svg');
 
   /// File path: assets/images/mail.svg
   SvgGenImage get mail => const SvgGenImage('assets/images/mail.svg');
@@ -199,7 +202,8 @@ class $AssetsImagesGen {
     keypadDelete,
     keypadDeleteThin,
     lock,
-    logo,
+    logoMark,
+    logoWord,
     mail,
     moneyIn,
     moneyOut,

@@ -53,6 +53,18 @@ class OnboardingSlide extends StatelessWidget {
     );
   }
 
+  /// [image] loaded at the size it is shown. Also used to load it early, which
+  /// only helps when the size is the same.
+  static ImageProvider illustration(
+    BuildContext context,
+    AssetGenImage image,
+    Rect imageRect,
+  ) {
+    final width =
+        context.eqW(imageRect.width) * MediaQuery.devicePixelRatioOf(context);
+    return ResizeImage(image.provider(), width: max(1, width.round()));
+  }
+
   Widget _buildIllustration(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -76,10 +88,10 @@ class OnboardingSlide extends StatelessWidget {
                   top: imageRect.top * scale,
                   width: width,
                   height: imageRect.height * scale,
-                  child: image.image(
+                  child: Image(
+                    image: illustration(context, image, imageRect),
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,
-                    cacheWidth: max(1, (width * MediaQuery.devicePixelRatioOf(context)).round()),
                   ),
                 ),
               ],

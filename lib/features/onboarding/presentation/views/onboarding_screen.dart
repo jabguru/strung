@@ -16,6 +16,15 @@ import 'package:strung/global/widgets/space.dart';
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
+  /// Loads the first slide's picture, so it is ready when the screen opens.
+  static Future<void> precacheFirstSlide(BuildContext context) {
+    final slide = _OnboardingScreenState._slides.first;
+    return precacheImage(
+      OnboardingSlide.illustration(context, slide.image, slide.imageRect),
+      context,
+    );
+  }
+
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
