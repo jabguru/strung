@@ -91,6 +91,116 @@ class SendMethodRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [SendPinScreen]
+class SendPinRoute extends PageRouteInfo<SendPinRouteArgs> {
+  SendPinRoute({
+    required Recipient recipient,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SendPinRoute.name,
+         args: SendPinRouteArgs(recipient: recipient, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'SendPinRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<SendPinRouteArgs>();
+      return SendPinScreen(recipient: args.recipient, key: args.key);
+    },
+  );
+}
+
+class SendPinRouteArgs {
+  const SendPinRouteArgs({required this.recipient, this.key});
+
+  final Recipient recipient;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'SendPinRouteArgs{recipient: $recipient, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SendPinRouteArgs) return false;
+    return recipient == other.recipient && key == other.key;
+  }
+
+  @override
+  int get hashCode => recipient.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [SendRecipientScreen]
+class SendRecipientRoute extends PageRouteInfo<void> {
+  const SendRecipientRoute({List<PageRouteInfo>? children})
+    : super(SendRecipientRoute.name, initialChildren: children);
+
+  static const String name = 'SendRecipientRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SendRecipientScreen();
+    },
+  );
+}
+
+/// generated route for
+/// [SendSuccessScreen]
+class SendSuccessRoute extends PageRouteInfo<SendSuccessRouteArgs> {
+  SendSuccessRoute({
+    required Recipient recipient,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SendSuccessRoute.name,
+         args: SendSuccessRouteArgs(recipient: recipient, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'SendSuccessRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<SendSuccessRouteArgs>();
+      return SendSuccessScreen(recipient: args.recipient, key: args.key);
+    },
+  );
+}
+
+class SendSuccessRouteArgs {
+  const SendSuccessRouteArgs({required this.recipient, this.key});
+
+  final Recipient recipient;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'SendSuccessRouteArgs{recipient: $recipient, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SendSuccessRouteArgs) return false;
+    return recipient == other.recipient && key == other.key;
+  }
+
+  @override
+  int get hashCode => recipient.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [SplashScreen]
 class SplashRoute extends PageRouteInfo<void> {
   const SplashRoute({List<PageRouteInfo>? children})

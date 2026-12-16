@@ -23,6 +23,9 @@ class AppColors {
   static const Color textPlaceholder = Color(0xFFA3A3A3); // Text/Placeholder
   static const Color surfaceDisabled = Color(0xFFF0F0F0); // BG/Secondary
   static const Color surfaceSubtle = Color(0xFFF9F9F9);
+  static const Color strokeStrong = Color(0xFFD4D4D4); // Stroke/Strong
+  static const Color grabber = Color(0xFF2A2A2A); // Border/Primary
+  static const Color scrim = Color(0x3329221D); // Behind sheets
   static const Color success50 = Color(0xFFF0FFFA); // Brand Secondary/50
   static const Color danger50 = Color(0xFFFFF7F7); // Error/50
   static const Color yellow200 = Color(0xFFFFECC0); // yellow/200

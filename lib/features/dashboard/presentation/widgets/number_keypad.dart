@@ -6,24 +6,46 @@ import 'package:strung/gen/fonts.gen.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/context_extension.dart';
 
-class AmountKeypad extends StatelessWidget {
-  const AmountKeypad({
+/// Digits and a delete key, with a decimal point if [onPoint] is given.
+class NumberKeypad extends StatelessWidget {
+  const NumberKeypad({
     required this.onDigit,
-    required this.onPoint,
     required this.onDelete,
+    this.onPoint,
+    this.width = 329.0,
+    this.keySize = 48.0,
+    this.rowSpacing = 32.0,
+    this.color = AppColors.white,
+    this.keyColor = Colors.transparent,
+    this.deleteIcon,
     super.key,
   });
 
   final ValueChanged<int> onDigit;
-  final VoidCallback onPoint;
   final VoidCallback onDelete;
+  final VoidCallback? onPoint;
+  final double width;
+  final double keySize;
+  final double rowSpacing;
+
+  /// Of the digits and the delete arrow.
+  final Color color;
+
+  /// Behind each key.
+  final Color keyColor;
+
+  /// Points right, and is turned around. A bold arrow by default.
+  final SvgGenImage? deleteIcon;
+
+  /// Never below the 48px minimum touch target on small screens.
+  double _keyDimension(BuildContext context) => max(48.0, context.eqR(keySize));
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: context.eqW(329.0),
+      width: context.eqW(width),
       child: Column(
-        spacing: context.eqH(32.0),
+        spacing: context.eqH(rowSpacing),
         children: [
           for (final row in const [
             [1, 2, 3],
@@ -32,21 +54,25 @@ class AmountKeypad extends StatelessWidget {
           ])
             _buildRow([for (final digit in row) _buildDigit(context, digit)]),
           _buildRow([
-            _buildKey(
-              context,
-              label: 'Point',
-              onTap: onPoint,
-              child: _buildText('.'),
-            ),
+            if (onPoint case final onPoint?)
+              _buildKey(
+                context,
+                label: 'Point',
+                onTap: onPoint,
+                child: _buildText('.'),
+              )
+            else
+              // Keeps 0 under 8.
+              SizedBox.square(dimension: _keyDimension(context)),
             _buildDigit(context, 0),
             _buildKey(
               context,
               label: 'Delete',
               onTap: onDelete,
-              // The exported arrow points right.
               child: RotatedBox(
                 quarterTurns: 2,
-                child: Assets.images.keypadDelete.svg(
+                child: (deleteIcon ?? Assets.images.keypadDelete).svg(
+                  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
                   excludeFromSemantics: true,
                 ),
               ),
@@ -72,13 +98,13 @@ class AmountKeypad extends StatelessWidget {
       fit: BoxFit.scaleDown,
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: FontFamily.sora,
           fontSize: 24.0,
           fontWeight: FontWeight.w600,
           height: 32.0 / 24.0,
           letterSpacing: -0.4,
-          color: AppColors.white,
+          color: color,
         ),
       ),
     );
@@ -95,15 +121,18 @@ class AmountKeypad extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        splashColor: AppColors.white.withValues(alpha: 0.2),
-        highlightColor: AppColors.white.withValues(alpha: 0.1),
-        child: SizedBox.square(
-          // Never below the 48px minimum touch target on small screens.
-          dimension: max(48.0, context.eqR(48.0)),
-          child: Center(child: child),
+      child: Material(
+        color: keyColor,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          splashColor: color.withValues(alpha: 0.2),
+          highlightColor: color.withValues(alpha: 0.1),
+          child: SizedBox.square(
+            dimension: _keyDimension(context),
+            child: Center(child: child),
+          ),
         ),
       ),
     );

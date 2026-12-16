@@ -94,8 +94,7 @@ void main() {
     await tapContinue(tester);
     expect(find.byType(SendMethodScreen), findsOneWidget);
 
-    // Only the back button works here for now.
-    await tester.tap(find.text('To a Strung user'));
+    // Sending to a bank account isn't part of the demo.
     await tester.tap(find.text('To a bank account'));
     await tester.pumpAndSettle();
     expect(find.byType(SendMethodScreen), findsOneWidget);

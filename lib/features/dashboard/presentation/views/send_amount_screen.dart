@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
 import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
-import 'package:strung/features/dashboard/presentation/widgets/amount_keypad.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_pill.dart';
+import 'package:strung/features/dashboard/presentation/widgets/number_keypad.dart';
 import 'package:strung/gen/fonts.gen.dart';
 import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/colors.dart';
@@ -64,7 +64,7 @@ class SendAmountScreen extends StatelessWidget {
                               const BalancePill(),
                               VerticalSpacing(context.eqH(24.0)),
                               const Spacer(flex: 108),
-                              AmountKeypad(
+                              NumberKeypad(
                                 onDigit: cubit.addDigit,
                                 onPoint: cubit.addPoint,
                                 onDelete: cubit.deleteLast,
@@ -130,7 +130,7 @@ class SendAmountScreen extends StatelessWidget {
     );
 
     return Semantics(
-      label: '₦${state.whole}${state.typedDecimals}${state.untypedDecimals}',
+      label: state.formatted,
       liveRegion: true,
       excludeSemantics: true,
       child: FittedBox(

@@ -25,6 +25,9 @@ class $AssetsImagesGen {
   SvgGenImage get arrowUpRight =>
       const SvgGenImage('assets/images/arrow_up_right.svg');
 
+  /// File path: assets/images/at_symbol.svg
+  SvgGenImage get atSymbol => const SvgGenImage('assets/images/at_symbol.svg');
+
   /// File path: assets/images/avatar_anita.png
   AssetGenImage get avatarAnita =>
       const AssetGenImage('assets/images/avatar_anita.png');
@@ -48,6 +51,14 @@ class $AssetsImagesGen {
   /// File path: assets/images/avatar_mathew.png
   AssetGenImage get avatarMathew =>
       const AssetGenImage('assets/images/avatar_mathew.png');
+
+  /// File path: assets/images/avatar_sali.png
+  AssetGenImage get avatarSali =>
+      const AssetGenImage('assets/images/avatar_sali.png');
+
+  /// File path: assets/images/avatar_shunsui.png
+  AssetGenImage get avatarShunsui =>
+      const AssetGenImage('assets/images/avatar_shunsui.png');
 
   /// File path: assets/images/avatar_theresa.png
   AssetGenImage get avatarTheresa =>
@@ -80,6 +91,10 @@ class $AssetsImagesGen {
   /// File path: assets/images/keypad_delete.svg
   SvgGenImage get keypadDelete =>
       const SvgGenImage('assets/images/keypad_delete.svg');
+
+  /// File path: assets/images/keypad_delete_thin.svg
+  SvgGenImage get keypadDeleteThin =>
+      const SvgGenImage('assets/images/keypad_delete_thin.svg');
 
   /// File path: assets/images/lock.svg
   SvgGenImage get lock => const SvgGenImage('assets/images/lock.svg');
@@ -148,6 +163,10 @@ class $AssetsImagesGen {
   SvgGenImage get switcherDivider =>
       const SvgGenImage('assets/images/switcher_divider.svg');
 
+  /// File path: assets/images/transfer_success.png
+  AssetGenImage get transferSuccess =>
+      const AssetGenImage('assets/images/transfer_success.png');
+
   /// File path: assets/images/user_circle.svg
   SvgGenImage get userCircle =>
       const SvgGenImage('assets/images/user_circle.svg');
@@ -160,12 +179,15 @@ class $AssetsImagesGen {
   List<dynamic> get values => [
     arrowBack,
     arrowUpRight,
+    atSymbol,
     avatarAnita,
     avatarJames,
     avatarJason,
     avatarJustin,
     avatarMary,
     avatarMathew,
+    avatarSali,
+    avatarShunsui,
     avatarTheresa,
     bank,
     bell,
@@ -175,6 +197,7 @@ class $AssetsImagesGen {
     eyeClosed,
     infoError,
     keypadDelete,
+    keypadDeleteThin,
     lock,
     logo,
     mail,
@@ -194,6 +217,7 @@ class $AssetsImagesGen {
     spotify,
     strungMark,
     switcherDivider,
+    transferSuccess,
     userCircle,
     waveBackground,
   ];

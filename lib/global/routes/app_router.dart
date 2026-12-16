@@ -1,8 +1,13 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:strung/features/authentication/presentation/views/login_screen.dart';
+import 'package:strung/features/dashboard/presentation/sample_recipients.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
 import 'package:strung/features/dashboard/presentation/views/send_amount_screen.dart';
 import 'package:strung/features/dashboard/presentation/views/send_method_screen.dart';
+import 'package:strung/features/dashboard/presentation/views/send_pin_screen.dart';
+import 'package:strung/features/dashboard/presentation/views/send_recipient_screen.dart';
+import 'package:strung/features/dashboard/presentation/views/send_success_screen.dart';
 import 'package:strung/features/onboarding/presentation/views/onboarding_screen.dart';
 import 'package:strung/features/onboarding/presentation/views/splash_screen.dart';
 
@@ -32,6 +37,9 @@ class AppRouter extends RootStackRouter {
     AutoRoute(path: '/home', page: HomeRoute.page),
     AutoRoute(path: '/send', page: SendAmountRoute.page),
     AutoRoute(path: '/send/method', page: SendMethodRoute.page),
+    AutoRoute(path: '/send/recipient', page: SendRecipientRoute.page),
+    AutoRoute(path: '/send/pin', page: SendPinRoute.page),
+    AutoRoute(path: '/send/success', page: SendSuccessRoute.page),
 
     // new-flutter-feature adds new AutoRoute entries here, each under its own `// ? <FEATURE> ROUTES` banner
   ];

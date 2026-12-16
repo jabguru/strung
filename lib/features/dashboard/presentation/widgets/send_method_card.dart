@@ -13,6 +13,7 @@ class SendMethodCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.imageAngle = 0.0,
+    this.onTap,
     super.key,
   });
 
@@ -25,52 +26,64 @@ class SendMethodCard extends StatelessWidget {
   final double imageAngle;
   final String title;
   final String subtitle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.eqW(16.0),
-        vertical: context.eqH(16.0),
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(context.eqR(20.0)),
-      ),
-      child: Row(
-        children: [
-          _buildImage(context),
-          HorizontalSpacing(context.eqW(12.0)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return MergeSemantics(
+      child: Semantics(
+        button: onTap != null,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.eqW(16.0),
+              vertical: context.eqH(16.0),
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(context.eqR(20.0)),
+            ),
+            child: Row(
               children: [
-                Text(
-                  title,
-                  style: context.textTheme.titleMedium.w700
-                      .size(16.0)
-                      .ls(-1.0)
-                      .lh(24.0 / 16.0)
-                      .c(AppColors.textPrimary),
+                _buildImage(context),
+                HorizontalSpacing(context.eqW(12.0)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: context.textTheme.titleMedium.w700
+                            .size(16.0)
+                            .ls(-1.0)
+                            .lh(24.0 / 16.0)
+                            .c(AppColors.textPrimary),
+                      ),
+                      VerticalSpacing(context.eqH(2.0)),
+                      Text(
+                        subtitle,
+                        style: context.textTheme.bodyMedium
+                            .size(14.0)
+                            .c(AppColors.textTertiary),
+                      ),
+                    ],
+                  ),
                 ),
-                VerticalSpacing(context.eqH(2.0)),
-                Text(
-                  subtitle,
-                  style: context.textTheme.bodyMedium
-                      .size(14.0)
-                      .c(AppColors.textTertiary),
+                HorizontalSpacing(context.eqW(12.0)),
+                SizedBox.square(
+                  dimension: context.eqR(20.0),
+                  child: Center(
+                    child: Assets.images.chevronRight.svg(
+                      excludeFromSemantics: true,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          HorizontalSpacing(context.eqW(12.0)),
-          SizedBox.square(
-            dimension: context.eqR(20.0),
-            child: Center(
-              child: Assets.images.chevronRight.svg(excludeFromSemantics: true),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

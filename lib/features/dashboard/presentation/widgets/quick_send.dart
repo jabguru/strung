@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:strung/features/dashboard/presentation/widgets/contact_item.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_avatar.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_section_title.dart';
 import 'package:strung/gen/assets.gen.dart';
@@ -36,10 +37,8 @@ class QuickSend extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: context.eqW(12.0),
             children: [
-              _buildItem(
-                context,
+              ContactItem(
                 name: 'Add',
-                size: size,
                 child: Container(
                   width: size,
                   height: size,
@@ -52,10 +51,8 @@ class QuickSend extends StatelessWidget {
                 ),
               ),
               for (final contact in contacts)
-                _buildItem(
-                  context,
+                ContactItem(
                   name: contact.name,
-                  size: size,
                   child: DashboardAvatar(
                     image: contact.image,
                     size: size,
@@ -66,31 +63,6 @@ class QuickSend extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildItem(
-    BuildContext context, {
-    required String name,
-    required double size,
-    required Widget child,
-  }) {
-    return SizedBox(
-      width: size,
-      child: Column(
-        children: [
-          child,
-          VerticalSpacing(context.eqH(5.0)),
-          Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.textTheme.bodyMedium.w500
-                .size(14.0)
-                .c(AppColors.textSecondary),
-          ),
-        ],
-      ),
     );
   }
 }

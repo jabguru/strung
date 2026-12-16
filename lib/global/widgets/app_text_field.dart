@@ -12,9 +12,12 @@ class AppTextField extends StatelessWidget {
     super.key,
     required this.label,
     required this.controller,
+    this.showLabel = true,
+    this.labelNote,
     this.placeholder,
     this.icon,
     this.validator,
+    this.onChanged,
     this.onSubmitted,
     this.obscureText = false,
     this.keyboardType,
@@ -24,9 +27,16 @@ class AppTextField extends StatelessWidget {
 
   final String label;
   final TextEditingController controller;
+
+  /// When false, only screen readers get the label.
+  final bool showLabel;
+
+  /// Shown after the label, such as "(Optional)".
+  final String? labelNote;
   final String? placeholder;
   final SvgGenImage? icon;
   final FormFieldValidator<String>? validator;
+  final ValueChanged<String>? onChanged;
   final VoidCallback? onSubmitted;
 
   /// For passwords. Also turns off suggestions and autocorrect.
@@ -44,16 +54,19 @@ class AppTextField extends StatelessWidget {
       builder: (field) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The input carries the label for screen readers.
-          ExcludeSemantics(
-            child: Text(label, style: textStyle.c(AppColors.textTertiary)),
-          ),
-          VerticalSpacing(context.eqH(8.0)),
+          if (showLabel) ...[
+            // The input carries the label for screen readers.
+            ExcludeSemantics(child: _buildLabel(context)),
+            VerticalSpacing(context.eqH(8.0)),
+          ],
           Semantics(
-            label: label,
+            label: labelNote == null ? label : '$label $labelNote',
             child: TextField(
               controller: controller,
-              onChanged: field.didChange,
+              onChanged: (value) {
+                field.didChange(value);
+                onChanged?.call(value);
+              },
               onSubmitted: (_) => onSubmitted?.call(),
               obscureText: obscureText,
               autocorrect: false,
@@ -78,6 +91,24 @@ class AppTextField extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildLabel(BuildContext context) {
+    final style = context.textTheme.bodyMedium;
+
+    return Text.rich(
+      TextSpan(
+        text: label,
+        children: [
+          if (labelNote != null)
+            TextSpan(
+              text: ' $labelNote',
+              style: style.size(13.0).c(AppColors.textPlaceholder),
+            ),
+        ],
+      ),
+      style: style.w500.c(AppColors.textTertiary),
     );
   }
 

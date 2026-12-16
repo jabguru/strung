@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:strung/features/dashboard/presentation/widgets/avatar_with_badge.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_avatar.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_section_title.dart';
+import 'package:strung/features/dashboard/presentation/widgets/person_tile.dart';
 import 'package:strung/features/dashboard/presentation/widgets/send_method_card.dart';
 import 'package:strung/gen/assets.gen.dart';
+import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
 import 'package:strung/global/widgets/app_back_button.dart';
@@ -61,6 +63,8 @@ class SendMethodScreen extends StatelessWidget {
                       SendMethodCard(
                         image: images.sendWallet,
                         imageCenter: const Offset(24.5, 24.0),
+                        onTap: () =>
+                            context.router.push(const SendRecipientRoute()),
                         title: 'To a Strung user',
                         subtitle: 'Send by username or email',
                       ),
@@ -75,8 +79,7 @@ class SendMethodScreen extends StatelessWidget {
                       VerticalSpacing(context.eqH(40.0)),
                       const DashboardSectionTitle('Recent People'),
                       VerticalSpacing(context.eqH(16.0)),
-                      _buildPerson(
-                        context,
+                      PersonTile(
                         avatar: DashboardAvatar(
                           image: images.avatarJames,
                           size: avatarSize,
@@ -85,15 +88,13 @@ class SendMethodScreen extends StatelessWidget {
                         detail: '@maczie',
                       ),
                       VerticalSpacing(context.eqH(20.0)),
-                      _buildPerson(
-                        context,
-                        avatar: const AvatarWithBadge.bank(),
+                      const PersonTile(
+                        avatar: AvatarWithBadge.bank(),
                         name: 'Anita Frank',
                         detail: 'FirstBank • 3131******65',
                       ),
                       VerticalSpacing(context.eqH(20.0)),
-                      _buildPerson(
-                        context,
+                      PersonTile(
                         avatar: DashboardAvatar(
                           image: images.avatarTheresa,
                           size: avatarSize,
@@ -108,46 +109,6 @@ class SendMethodScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildPerson(
-    BuildContext context, {
-    required Widget avatar,
-    required String name,
-    required String detail,
-  }) {
-    final style = context.textTheme.bodyMedium;
-
-    return MergeSemantics(
-      child: Row(
-        children: [
-          avatar,
-          HorizontalSpacing(context.eqW(12.0)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: style.w600
-                      .size(16.0)
-                      .lh(24.0 / 16.0)
-                      .c(AppColors.textPrimary),
-                ),
-                VerticalSpacing(context.eqH(2.0)),
-                Text(
-                  detail,
-                  style: style
-                      .size(13.0)
-                      .lh(18.0 / 13.0)
-                      .c(AppColors.textPlaceholder),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

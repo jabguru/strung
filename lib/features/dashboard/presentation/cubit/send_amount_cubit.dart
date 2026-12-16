@@ -62,6 +62,9 @@ final class SendAmountState extends Equatable {
   /// What is still to be typed to fill `.00`.
   String get untypedDecimals => '.00'.substring(typedDecimals.length);
 
+  /// The full amount: `₦10,000.50`.
+  String get formatted => '₦$whole$typedDecimals$untypedDecimals';
+
   @override
   List<Object?> get props => [input];
 }
