@@ -81,6 +81,3 @@ lib/
 
 It uses Cubits (`flutter_bloc`) for state, `auto_route` for navigation,
 `dart_mappable` for JSON and `dio` for requests.
-
-Read [CLAUDE.md](CLAUDE.md) before adding code. It covers the conventions for
-sizing, fonts, models, state and tests.
