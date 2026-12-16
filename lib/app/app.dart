@@ -4,6 +4,7 @@ import 'package:strung/app/session_handler.dart';
 import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/theme.dart';
 import 'package:strung/global/widgets/loading/loading_overlay.dart';
+import 'package:strung/global/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class MyApp extends StatefulWidget {
@@ -20,6 +21,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return AppProviders(
       child: ToastificationWrapper(
+        config: appToastConfig,
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
