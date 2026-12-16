@@ -86,6 +86,8 @@ class AppButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: backgroundColor ?? background,
           foregroundColor: foregroundColor ?? foreground,
+          disabledBackgroundColor: AppColors.surfaceDisabled,
+          disabledForegroundColor: AppColors.textPlaceholder,
           // Never below the 48px minimum touch target on short screens.
           minimumSize: Size.fromHeight(max(48.0, context.eqH(50.0))),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,

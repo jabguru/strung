@@ -10,6 +10,7 @@ import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/context_extension.dart';
 import 'package:strung/global/util/extensions/text_style_extension.dart';
+import 'package:strung/global/widgets/app_back_button.dart';
 import 'package:strung/global/widgets/app_button.dart';
 import 'package:strung/global/widgets/app_text_field.dart';
 import 'package:strung/global/widgets/loading/loading_overlay_extension.dart';
@@ -136,24 +137,9 @@ class _LoginScreenState extends State<LoginScreen> {
         horizontal: context.eqW(16.0),
         vertical: context.eqH(6.0),
       ),
-      child: Align(
+      child: const Align(
         alignment: Alignment.centerLeft,
-        child: IconButton(
-          tooltip: 'Back',
-          onPressed: () => context.router.maybePop(),
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.white,
-            fixedSize: Size.square(context.eqR(40.0)),
-            minimumSize: Size.zero,
-            padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          // The exported arrow points up.
-          icon: RotatedBox(
-            quarterTurns: 3,
-            child: Assets.images.arrowBack.svg(excludeFromSemantics: true),
-          ),
-        ),
+        child: AppBackButton(),
       ),
     );
   }

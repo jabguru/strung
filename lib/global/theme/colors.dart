@@ -6,6 +6,8 @@ class AppColors {
 
   static const Color primary = Color(0xFF00AB78); // Brand Primary/500
   static const Color primary400 = Color(0xFF18BD8A); // Brand Primary/400
+  static const Color primary200 = Color(0xFF65E7C0); // Brand Secondary/400
+  static const Color mint = Color(0xFFB0FEE7); // Brand Secondary/200
   static const Color primary50 = Color(0xFFE5F8F1); // Brand Primary/50
   static const Color danger = Color(0xFFD64545); // Error/500
   static const Color success = Color(0xFF16A36A); // Success/500
@@ -19,6 +21,7 @@ class AppColors {
   static const Color textSecondary = Color(0xFF525252); // Text/Secondary
   static const Color textTertiary = Color(0xFF737373); // Text/Tertiary
   static const Color textPlaceholder = Color(0xFFA3A3A3); // Text/Placeholder
+  static const Color surfaceDisabled = Color(0xFFF0F0F0); // BG/Secondary
   static const Color surfaceSubtle = Color(0xFFF9F9F9);
   static const Color success50 = Color(0xFFF0FFFA); // Brand Secondary/50
   static const Color danger50 = Color(0xFFFFF7F7); // Error/50

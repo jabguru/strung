@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:strung/features/dashboard/presentation/widgets/avatar_with_badge.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_avatar.dart';
 import 'package:strung/features/dashboard/presentation/widgets/dashboard_section_title.dart';
 import 'package:strung/gen/assets.gen.dart';
@@ -42,8 +43,8 @@ class RecentActivity extends StatelessWidget {
             children: [
               _buildRow(
                 context,
-                leading: _buildWithBadge(
-                  context,
+                leading: AvatarWithBadge(
+                  badgeTop: 30.0,
                   badge: _buildAtBadge(context),
                   child: DashboardAvatar(
                     image: Assets.images.avatarAnita,
@@ -68,20 +69,7 @@ class RecentActivity extends StatelessWidget {
               ),
               _buildRow(
                 context,
-                leading: _buildWithBadge(
-                  context,
-                  badge: _buildBankBadge(context),
-                  child: SizedBox.square(
-                    dimension: size,
-                    child: Center(
-                      child: Assets.images.userCircle.svg(
-                        width: context.eqR(35.83),
-                        height: context.eqR(35.83),
-                        excludeFromSemantics: true,
-                      ),
-                    ),
-                  ),
-                ),
+                leading: const AvatarWithBadge.bank(badgeTop: 30.0),
                 title: 'Anita Frank',
                 subtitle: 'Transfer • Nov 1',
                 amount: '-₦100,000',
@@ -148,34 +136,6 @@ class RecentActivity extends StatelessWidget {
     );
   }
 
-  /// A 16px badge in a 2px white ring, hanging below the 40px picture.
-  Widget _buildWithBadge(
-    BuildContext context, {
-    required Widget badge,
-    required Widget child,
-  }) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        child,
-        Positioned(
-          left: context.eqR(22.0),
-          top: context.eqR(28.0),
-          child: Container(
-            width: context.eqR(20.0),
-            height: context.eqR(20.0),
-            padding: EdgeInsets.all(context.eqR(2.0)),
-            decoration: const BoxDecoration(
-              color: AppColors.white,
-              shape: BoxShape.circle,
-            ),
-            child: badge,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildAtBadge(BuildContext context) {
     return ExcludeSemantics(
       child: OverflowBox(
@@ -188,24 +148,6 @@ class RecentActivity extends StatelessWidget {
               .size(context.eqR(14.0))
               .lh(1.0)
               .c(AppColors.primary),
-        ),
-      ),
-    );
-  }
-
-  /// Shows only the middle of the bank's picture, as in the design.
-  Widget _buildBankBadge(BuildContext context) {
-    final imageSize = context.eqR(42.1);
-
-    return ClipOval(
-      child: OverflowBox(
-        maxWidth: imageSize,
-        maxHeight: imageSize,
-        child: Assets.images.bank.image(
-          width: imageSize,
-          height: imageSize,
-          filterQuality: FilterQuality.medium,
-          excludeFromSemantics: true,
         ),
       ),
     );

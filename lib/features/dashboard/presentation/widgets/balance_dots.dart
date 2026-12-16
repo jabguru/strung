@@ -7,9 +7,18 @@ import 'package:strung/global/util/extensions/context_extension.dart';
 /// Five dots in place of the balance: still while it's hidden, and bouncing in
 /// a wave from left to right while it loads.
 class BalanceDots extends StatefulWidget {
-  const BalanceDots({this.isLoading = false, super.key});
+  const BalanceDots({
+    this.isLoading = false,
+    this.color = AppColors.textPrimary,
+    this.size = 11.0,
+    this.gap = 9.5,
+    super.key,
+  });
 
   final bool isLoading;
+  final Color color;
+  final double size;
+  final double gap;
 
   @override
   State<BalanceDots> createState() => _BalanceDotsState();
@@ -69,8 +78,9 @@ class _BalanceDotsState extends State<BalanceDots>
 
   @override
   Widget build(BuildContext context) {
-    final size = context.eqR(11.0);
-    final height = context.eqR(12.0);
+    final size = context.eqR(widget.size);
+    // They bounce about their own height.
+    final height = size * 1.1;
 
     return Semantics(
       label: widget.isLoading ? 'Loading balance' : 'Balance hidden',
@@ -78,7 +88,7 @@ class _BalanceDotsState extends State<BalanceDots>
         animation: _controller,
         builder: (context, _) => Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: context.eqW(9.5),
+          spacing: context.eqW(widget.gap),
           children: [
             for (var i = 0; i < _count; i++)
               Transform.translate(
@@ -86,8 +96,8 @@ class _BalanceDotsState extends State<BalanceDots>
                 child: Container(
                   width: size,
                   height: size,
-                  decoration: const BoxDecoration(
-                    color: AppColors.textPrimary,
+                  decoration: BoxDecoration(
+                    color: widget.color,
                     shape: BoxShape.circle,
                   ),
                 ),

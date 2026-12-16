@@ -11,6 +11,8 @@ import 'package:strung/core/network/error/failures.dart';
 import 'package:strung/features/dashboard/data/models/balance_response.dart';
 import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_dots.dart';
 import 'package:strung/global/theme/theme.dart';
@@ -36,8 +38,12 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BlocProvider(
-        create: (_) => BalanceCubit(repository: repository),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => BalanceCubit(repository: repository)),
+          BlocProvider(create: (_) => BalanceVisibilityCubit()),
+          BlocProvider(create: (_) => SendAmountCubit()),
+        ],
         child: ToastificationWrapper(
           child: MaterialApp(
             theme: AppTheme.lightTheme,
@@ -58,13 +64,30 @@ void main() {
     expect(find.text('₦2,000,000'), findsNWidgets(2));
 
     await tester.tap(find.text('Account balance'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(balance, findsNothing);
     expect(find.text('₦2,000,000'), findsOneWidget);
 
     await tester.tap(find.text('Account balance'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(balance, findsOneWidget);
+  });
+
+  testWidgets('fades between the balance and the dots', (tester) async {
+    await pumpScreen(tester);
+    final dots = find.byType(BalanceDots);
+
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Account balance'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(balance, findsOneWidget);
+      expect(dots, findsOneWidget);
+      await tester.pumpAndSettle();
+    }
+
+    expect(balance, findsOneWidget);
+    expect(dots, findsNothing);
   });
 
   testWidgets('can retry after the balance fails to load', (tester) async {

@@ -8,7 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Future<void> pumpScreen(WidgetTester tester, {Size size = const Size(390, 844)}) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

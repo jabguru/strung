@@ -59,6 +59,38 @@ class OnboardingRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [SendAmountScreen]
+class SendAmountRoute extends PageRouteInfo<void> {
+  const SendAmountRoute({List<PageRouteInfo>? children})
+    : super(SendAmountRoute.name, initialChildren: children);
+
+  static const String name = 'SendAmountRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SendAmountScreen();
+    },
+  );
+}
+
+/// generated route for
+/// [SendMethodScreen]
+class SendMethodRoute extends PageRouteInfo<void> {
+  const SendMethodRoute({List<PageRouteInfo>? children})
+    : super(SendMethodRoute.name, initialChildren: children);
+
+  static const String name = 'SendMethodRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SendMethodScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [SplashScreen]
 class SplashRoute extends PageRouteInfo<void> {
   const SplashRoute({List<PageRouteInfo>? children})

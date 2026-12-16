@@ -49,11 +49,19 @@ class $AssetsImagesGen {
   AssetGenImage get avatarMathew =>
       const AssetGenImage('assets/images/avatar_mathew.png');
 
+  /// File path: assets/images/avatar_theresa.png
+  AssetGenImage get avatarTheresa =>
+      const AssetGenImage('assets/images/avatar_theresa.png');
+
   /// File path: assets/images/bank.png
   AssetGenImage get bank => const AssetGenImage('assets/images/bank.png');
 
   /// File path: assets/images/bell.svg
   SvgGenImage get bell => const SvgGenImage('assets/images/bell.svg');
+
+  /// File path: assets/images/chevron_right.svg
+  SvgGenImage get chevronRight =>
+      const SvgGenImage('assets/images/chevron_right.svg');
 
   /// File path: assets/images/copy.svg
   SvgGenImage get copy => const SvgGenImage('assets/images/copy.svg');
@@ -68,6 +76,10 @@ class $AssetsImagesGen {
   /// File path: assets/images/info_error.svg
   SvgGenImage get infoError =>
       const SvgGenImage('assets/images/info_error.svg');
+
+  /// File path: assets/images/keypad_delete.svg
+  SvgGenImage get keypadDelete =>
+      const SvgGenImage('assets/images/keypad_delete.svg');
 
   /// File path: assets/images/lock.svg
   SvgGenImage get lock => const SvgGenImage('assets/images/lock.svg');
@@ -117,6 +129,14 @@ class $AssetsImagesGen {
   SvgGenImage get quickSendAdd =>
       const SvgGenImage('assets/images/quick_send_add.svg');
 
+  /// File path: assets/images/send_bank.png
+  AssetGenImage get sendBank =>
+      const AssetGenImage('assets/images/send_bank.png');
+
+  /// File path: assets/images/send_wallet.png
+  AssetGenImage get sendWallet =>
+      const AssetGenImage('assets/images/send_wallet.png');
+
   /// File path: assets/images/spotify.svg
   SvgGenImage get spotify => const SvgGenImage('assets/images/spotify.svg');
 
@@ -146,12 +166,15 @@ class $AssetsImagesGen {
     avatarJustin,
     avatarMary,
     avatarMathew,
+    avatarTheresa,
     bank,
     bell,
+    chevronRight,
     copy,
     eye,
     eyeClosed,
     infoError,
+    keypadDelete,
     lock,
     logo,
     mail,
@@ -166,6 +189,8 @@ class $AssetsImagesGen {
     plus,
     promoBanner,
     quickSendAdd,
+    sendBank,
+    sendWallet,
     spotify,
     strungMark,
     switcherDivider,

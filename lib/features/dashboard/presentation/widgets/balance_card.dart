@@ -1,32 +1,29 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/features/dashboard/presentation/widgets/balance_dots.dart';
 import 'package:strung/gen/assets.gen.dart';
 import 'package:strung/gen/fonts.gen.dart';
+import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/colors.dart';
 import 'package:strung/global/util/extensions/extensions.dart';
 import 'package:strung/global/widgets/app_button.dart';
 import 'package:strung/global/widgets/space.dart';
 import 'package:strung/global/widgets/toast.dart';
 
-class BalanceCard extends StatefulWidget {
+class BalanceCard extends StatelessWidget {
   const BalanceCard({super.key});
 
-  @override
-  State<BalanceCard> createState() => _BalanceCardState();
-}
-
-class _BalanceCardState extends State<BalanceCard> {
   static const _accountNumber = '1234567890';
 
-  var _isHidden = false;
-
-  Future<void> _copyAccountNumber() async {
+  Future<void> _copyAccountNumber(BuildContext context) async {
     await Clipboard.setData(const ClipboardData(text: _accountNumber));
-    if (!mounted) return;
+    if (!context.mounted) return;
     showAppToast(
       context,
       type: ToastType.success,
@@ -34,8 +31,15 @@ class _BalanceCardState extends State<BalanceCard> {
     );
   }
 
+  void _send(BuildContext context) {
+    context.read<SendAmountCubit>().reset();
+    context.router.push(const SendAmountRoute());
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isVisible = context.watch<BalanceVisibilityCubit>().state;
+
     return Container(
       // The rest of the 64px top space is the balance toggle's tap area.
       padding: EdgeInsets.fromLTRB(
@@ -50,26 +54,38 @@ class _BalanceCardState extends State<BalanceCard> {
       ),
       child: Column(
         children: [
-          _buildToggle(context),
+          _buildToggle(context, isVisible: isVisible),
           // Tall enough for every state, so switching never moves the page.
           ConstrainedBox(
             constraints: BoxConstraints(minHeight: context.eqH(46.0)),
             child: Center(
               heightFactor: 1.0,
               child: BlocBuilder<BalanceCubit, BalanceState>(
-                builder: (context, state) => switch (state) {
-                  BalanceInitial() ||
-                  BalanceLoading() => const BalanceDots(isLoading: true),
-                  BalanceError() => TextButton(
-                    onPressed: () => context.read<BalanceCubit>().getBalance(),
-                    child: const Text("Couldn't load balance. Try again"),
-                  ),
-                  BalanceSuccess() when _isHidden => const BalanceDots(),
-                  BalanceSuccess(:final balance) => _buildBalance(
-                    context,
-                    balance,
-                  ),
-                },
+                builder: (context, state) => AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 300),
+                  // The fade needs a key on each child to tell them apart.
+                  child: switch (state) {
+                    BalanceInitial() || BalanceLoading() => const BalanceDots(
+                      key: ValueKey('dots'),
+                      isLoading: true,
+                    ),
+                    BalanceError() => TextButton(
+                      key: const ValueKey('error'),
+                      onPressed: () =>
+                          context.read<BalanceCubit>().getBalance(),
+                      child: const Text("Couldn't load balance. Try again"),
+                    ),
+                    BalanceSuccess() when !isVisible => const BalanceDots(
+                      key: ValueKey('dots'),
+                    ),
+                    BalanceSuccess(:final balance) => _buildBalance(
+                      context,
+                      balance,
+                    ),
+                  },
+                ),
               ),
             ),
           ),
@@ -95,7 +111,7 @@ class _BalanceCardState extends State<BalanceCard> {
                   icon: Assets.images.arrowUpRight.svg(
                     excludeFromSemantics: true,
                   ),
-                  onTap: () {},
+                  onTap: () => _send(context),
                 ),
               ),
             ],
@@ -108,15 +124,15 @@ class _BalanceCardState extends State<BalanceCard> {
   TextStyle? _labelStyle(BuildContext context) =>
       context.textTheme.bodyMedium.size(13.0).lh(18.0 / 13.0);
 
-  Widget _buildToggle(BuildContext context) {
-    final icon = _isHidden ? Assets.images.eyeClosed : Assets.images.eye;
+  Widget _buildToggle(BuildContext context, {required bool isVisible}) {
+    final icon = isVisible ? Assets.images.eye : Assets.images.eyeClosed;
 
     return MergeSemantics(
       child: Semantics(
         button: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => setState(() => _isHidden = !_isHidden),
+          onTap: context.read<BalanceVisibilityCubit>().toggle,
           child: Padding(
             padding: EdgeInsets.only(
               top: context.eqH(18.0),
@@ -133,7 +149,7 @@ class _BalanceCardState extends State<BalanceCard> {
                   ),
                   HorizontalSpacing(context.eqW(8.0)),
                   icon.svg(
-                    semanticsLabel: _isHidden ? 'Show balance' : 'Hide balance',
+                    semanticsLabel: isVisible ? 'Hide balance' : 'Show balance',
                   ),
                 ],
               ),
@@ -150,6 +166,7 @@ class _BalanceCardState extends State<BalanceCard> {
     const base = TextStyle(fontFamily: FontFamily.sora);
 
     return FittedBox(
+      key: const ValueKey('balance'),
       fit: BoxFit.scaleDown,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -189,7 +206,7 @@ class _BalanceCardState extends State<BalanceCard> {
         button: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: _copyAccountNumber,
+          onTap: () => _copyAccountNumber(context),
           child: Padding(
             padding: EdgeInsets.only(
               top: context.eqH(14.0),

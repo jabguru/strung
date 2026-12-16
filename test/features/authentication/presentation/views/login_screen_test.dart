@@ -13,6 +13,8 @@ import 'package:strung/features/authentication/presentation/views/login_screen.d
 import 'package:strung/features/dashboard/data/datasources/sample_dashboard_datasource.dart';
 import 'package:strung/features/dashboard/data/repositories/dashboard_repository.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
 import 'package:strung/global/routes/app_router.dart';
 import 'package:strung/global/theme/theme.dart';
@@ -51,6 +53,8 @@ void main() {
         providers: [
           ChangeNotifierProvider(create: (_) => LoadingOverlayProvider()),
           BlocProvider(create: (_) => LoginCubit(repository: repository)),
+          BlocProvider(create: (_) => BalanceVisibilityCubit()),
+          BlocProvider(create: (_) => SendAmountCubit()),
           // Logging in opens Home, which loads the balance.
           BlocProvider(
             create: (_) => BalanceCubit(

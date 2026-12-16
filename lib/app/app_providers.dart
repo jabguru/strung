@@ -16,6 +16,8 @@ import 'package:strung/features/dashboard/data/datasources/sample_dashboard_data
 import 'package:strung/features/dashboard/data/repositories/dashboard_repository.dart';
 import 'package:strung/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:strung/features/dashboard/presentation/cubit/balance_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/balance_visibility_cubit.dart';
+import 'package:strung/features/dashboard/presentation/cubit/send_amount_cubit.dart';
 import 'package:strung/global/widgets/loading/loading_overlay_provider.dart';
 
 /// DI root. Storage/network first, then per-feature datasource -> repository
@@ -78,6 +80,8 @@ class AppProviders extends StatelessWidget {
             create: (ctx) =>
                 BalanceCubit(repository: ctx.read<DashboardRepository>()),
           ),
+          BlocProvider(create: (_) => BalanceVisibilityCubit()),
+          BlocProvider(create: (_) => SendAmountCubit()),
         ],
         child: child,
       ),

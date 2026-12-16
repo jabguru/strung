@@ -1,6 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:strung/features/authentication/presentation/views/login_screen.dart';
 import 'package:strung/features/dashboard/presentation/views/home_screen.dart';
+import 'package:strung/features/dashboard/presentation/views/send_amount_screen.dart';
+import 'package:strung/features/dashboard/presentation/views/send_method_screen.dart';
 import 'package:strung/features/onboarding/presentation/views/onboarding_screen.dart';
 import 'package:strung/features/onboarding/presentation/views/splash_screen.dart';
 
@@ -28,6 +30,8 @@ class AppRouter extends RootStackRouter {
 
     // ? DASHBOARD ROUTES
     AutoRoute(path: '/home', page: HomeRoute.page),
+    AutoRoute(path: '/send', page: SendAmountRoute.page),
+    AutoRoute(path: '/send/method', page: SendMethodRoute.page),
 
     // new-flutter-feature adds new AutoRoute entries here, each under its own `// ? <FEATURE> ROUTES` banner
   ];
