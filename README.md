@@ -5,6 +5,12 @@ A demo mobile app for sending money to other Strung users, built with Flutter.
 You can log in, see your balance, find someone by username or name, and send
 them money with a transaction PIN.
 
+## Screen Recording
+
+https://github.com/user-attachments/assets/7a4e2a04-e950-402d-bef4-35c0d39066ac
+
+
+
 ## Getting started
 
 You need [fvm](https://fvm.app) and Xcode. fvm installs the Flutter version the
